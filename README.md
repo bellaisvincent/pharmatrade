@@ -1,0 +1,38 @@
+# Pharma Trade – MVP
+
+Application web de trade marketing et merchandising officinal (Next.js 16, TypeScript, Tailwind CSS 4, PostgreSQL, Konva, Recharts).
+
+## Lancer l'application (Windows)
+
+1. Installer **Node.js LTS** (https://nodejs.org) si ce n'est pas déjà fait.
+2. Double-cliquer sur **`Lancer Pharma Trade.bat`**. La première fois, les dépendances s'installent (1 à 3 minutes).
+3. Le navigateur s'ouvre sur http://localhost:3000.
+
+En ligne de commande : `npm install` puis `npm run dev`.
+
+## Données
+
+- Base **PostgreSQL embarquée** (PGlite), stockée dans `data/pgdata`. Rien à installer, les données persistent entre deux lancements.
+- Au premier démarrage, des **données de démonstration fictives** sont créées (2 pharmacies, 70 produits, 24 mois de ventes, plan, opérations).
+- `npm run db:reset` efface la base locale (elle sera recréée avec la démo au prochain démarrage).
+- **Supabase / PostgreSQL distant** : définir `DATABASE_URL=postgresql://...` dans un fichier `.env.local`. Le schéma est créé automatiquement.
+
+## Modules du MVP
+
+| Onglet | Contenu |
+|---|---|
+| Tableau de bord | CA, marges, taux de marque, objectifs, budget promo, TG et bacs, opérations en cours et à venir, marques, univers |
+| Plan POS | Plan 2D éditable en cm (gondoles, linéaires, TG, bacs, comptoirs, espaces, zones univers, circuit client, fond de plan image), données POS, opérations du mois, surfaces et linéaires par univers |
+| Plan commercial | Stratégie (rentabilité / volume / équilibrée), 4 à 6 TG par mois, objectifs et budget mensuels, proposition automatique de TG et bacs à partir des ventes |
+| Opérations | Fiches TG / bac / animation / promotion / déstockage : objectif + emplacement + dates, produits, prix, remises, quantités, marges prévisionnelles et réelles |
+| Calendrier | Vue 12 mois par emplacement |
+| Gammes | Catalogue produits, marques, import CSV / Excel (exports Winpharma) |
+| Performances | Analyse des ventes par univers, marque, famille, produit ; rentabilité des opérations |
+
+## Hypothèses du MVP
+
+- Pas encore d'authentification : un utilisateur de démo est rattaché aux pharmacies (tables `app_users` / `memberships` prêtes pour Supabase Auth).
+- Montants analysés en HT ; prix de vente saisis TTC avec taux de TVA.
+- Taux de marque = marge / PV HT ; taux de marge = marge / PA HT.
+- Import : colonnes reconnues par synonymes courants (Code CIP, Désignation, Laboratoire, PA HT, PV TTC…), association corrigeable avant import. Le format exact des exports Winpharma reste à valider sur un vrai fichier.
+- Fond de plan : images (PNG, JPG, SVG). PDF et DXF prévus plus tard.

@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pharma-50: #effaf3;
+  --color-pharma-100: #d8f2e1;
+  --color-pharma-200: #b3e4c6;
+  --color-pharma-300: #7fcf9f;
+  --color-pharma-400: #49b477;
+  --color-pharma-500: #23985a;
+  --color-pharma-600: #157a46;
+  --color-pharma-700: #11613a;
+  --color-pharma-800: #0f4d30;
+  --color-pharma-900: #0c3f28;
+  --color-tg: #7e22ce;
+  --color-bac: #facc15;
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body { background: #f2f4f3; color: #1f2937; }
+
+@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-50 cursor-pointer; }
+@utility btn-primary { @apply btn bg-pharma-600 text-white hover:bg-pharma-700; }
+@utility btn-ghost { @apply btn border border-gray-300 bg-white text-gray-700 hover:bg-gray-50; }
+@utility btn-danger { @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50; }
+@utility card { @apply rounded-xl border border-gray-200 bg-white shadow-sm; }
+@utility card-title { @apply flex items-center gap-2 text-[15px] font-semibold text-gray-800; }
+@utility input { @apply w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-pharma-500 focus:ring-2 focus:ring-pharma-100; }
+@utility label { @apply mb-1 block text-xs font-medium text-gray-500; }
+@utility num { @apply text-right tabular-nums; }
+@utility chip { @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold; }
+
+@layer components {
+  .table { @apply w-full text-sm; }
+  .table th { @apply border-b border-gray-200 bg-gray-50 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500; }
+  .table td { @apply border-b border-gray-100 px-3 py-2; }
+  .table tr:hover td { background: #f3fbf6; }
+}
