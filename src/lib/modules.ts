@@ -1,11 +1,12 @@
 import "server-only";
 import { getDb } from "./db";
-import { currentPharmacy } from "./session";
+import { currentPharmacy, currentRole } from "./session";
+import { canOpen, savableKeys, ROLE_LABEL } from "./roles";
 import { MODULE_PAGES } from "@/modules/pages";
 import seedDocs from "./db/seed-docs.json";
 
 // Documents JSON enregistrés par les écrans (un par pharmacie et par module).
-export const DOC_KEYS = ["plan", "ops", "planos", "affiches", "labos", "orders"] as const;
+export const DOC_KEYS = ["plan", "ops", "planos", "affiches", "labos", "orders", "tpl", "seuils"] as const;
 export type DocKey = (typeof DOC_KEYS)[number];
 export const isDocKey = (k: string): k is DocKey => (DOC_KEYS as readonly string[]).includes(k);
 
@@ -39,7 +40,7 @@ export async function saveDoc(pid: number, k: DocKey, json: string) {
   );
 }
 
-async function catalogue(pid: number) {
+export async function catalogue(pid: number) {
   const db = await getDb();
   return db.query<{ c: string; n: string; p: number; b: string | null }>(
     `select coalesce(p.ean, p.reference, '') c, p.name n, p.sale_price_ttc::float p, b.name b
@@ -115,11 +116,12 @@ const safeJson = (s: string) => s.replace(/</g, "\\u003c").replace(/\u2028/g, "\
 
 export async function renderModule(name: ModuleName) {
   const { current, list } = await currentPharmacy();
+  const role = await currentRole();
   const pid = current.id;
   const rows = await loadDocs(pid);
   const docsJson = "{" + rows.filter((r) => isDocKey(r.k)).map((r) => `${JSON.stringify(r.k)}:${r.v}`).join(",") + "}";
-  const extra: Record<string, unknown> = { pharmacy: current.name, floor: await floor(pid) };
-  if (name !== "index" && name !== "labos" && name !== "planogramme") extra.catalogue = await catalogue(pid);
+  const extra: Record<string, unknown> = { pharmacy: current.name, floor: await floor(pid), role, save: savableKeys(role, DOC_KEYS) };
+  if (name !== "index" && name !== "labos" && name !== "planogramme") extra.catUrl = "/api/catalogue";
   if (name === "index") {
     const opsRow = rows.find((r) => r.k === "ops");
     Object.assign(extra, await dashboardData(pid, opsRow ? JSON.parse(opsRow.v) : []));
@@ -131,7 +133,17 @@ export async function renderModule(name: ModuleName) {
           .map((p) => `<option value="${p.id}"${p.id === pid ? " selected" : ""}>${esc(p.name)}</option>`)
           .join("")}</select>`
       : esc(current.name);
-  const ph = `${select}<a href="/gammes">Catalogue et import</a>${process.env.APP_PASSWORD ? '<a href="/deconnexion">Déconnexion</a>' : ""}`;
-  const html = MODULE_PAGES[name].split("__PT_JSON__").join(safeJson(data)).split("__PT_PH__").join(ph);
+  const ph = `${select}${canOpen(role, "/gammes") ? '<a href="/gammes">Catalogue et import</a>' : ""}${process.env.APP_PASSWORD ? `<a href="/deconnexion" title="Se déconnecter (${ROLE_LABEL[role]})">Déconnexion</a>` : ""}`;
+  let html = MODULE_PAGES[name].split("__PT_JSON__").join(safeJson(data)).split("__PT_PH__").join(ph);
+  // liens des écrans non autorisés pour ce profil
+  for (const href of ["/", "/labos"]) {
+    if (canOpen(role, href) && !(role === "preparateur" && href === "/")) continue;
+    html = html.replace(new RegExp(`<a href="${href.replace("/", "\\/")}"( class="on")?>(?:(?!</a>).)*</a>`, "g"), "");
+  }
+  if (role === "preparateur")
+    html = html.replace(
+      /<body([^>]*)>/,
+      `<body$1><div style="background:#fef3c7;color:#92400e;font:600 13px system-ui,sans-serif;padding:7px 16px;text-align:center">Profil préparateur : consultation. Tes modifications ne sont pas enregistrées, sauf les affiches.</div>`
+    );
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }

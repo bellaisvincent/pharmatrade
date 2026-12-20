@@ -1,11 +1,13 @@
 import type { NextRequest } from "next/server";
-import { pharmacyId } from "@/lib/session";
+import { pharmacyId, currentRole } from "@/lib/session";
+import { canSave } from "@/lib/roles";
 import { isDocKey, saveDoc } from "@/lib/modules";
 
 // Sauvegarde automatique des écrans : chaque module envoie son état complet (JSON).
 export async function PUT(req: NextRequest, ctx: { params: Promise<{ key: string }> }) {
   const { key } = await ctx.params;
   if (!isDocKey(key)) return Response.json({ error: "Module inconnu." }, { status: 404 });
+  if (!canSave(await currentRole(), key)) return Response.json({ error: "Ton profil ne permet pas de modifier ces données." }, { status: 403 });
   const body = await req.text();
   if (body.length > 15_000_000) return Response.json({ error: "Données trop volumineuses." }, { status: 413 });
   try {

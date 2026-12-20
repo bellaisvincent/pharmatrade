@@ -222,6 +222,7 @@ nav a.off{opacity:.45;cursor:default}
  .rpage{box-shadow:none;max-width:none;padding:0}
  @page{size:A4;margin:12mm}
 }
+.dupr{margin-top:8px}.dupr .btn{flex:1}.tplpick{background:#f5f3ff;border:1px dashed #a78bfa;border-radius:10px;padding:8px 10px;margin-bottom:10px}
 </style></head><body>
 __HEADER__
 <div class="bar">
@@ -263,11 +264,14 @@ __BNAV__
 {
 const PT=window.__PT__||null,PTD=(PT&&PT.docs)||{};
 const ptLast={},ptGet={};
-function ptSave(k,v){if(!PT)return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
+function ptSave(k,v){if(!PT||(PT.save&&!PT.save.includes(k)))return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
 function ptWatch(k,fn){if(!PT)return;ptGet[k]=fn;if(PTD[k]!==undefined)ptLast[k]=JSON.stringify(PTD[k])}
 function ptFlush(){for(const k in ptGet)try{ptSave(k,ptGet[k]())}catch(e){}}
 if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
 const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
+// catalogue de la pharmacie, chargé après l'affichage (rapide même avec des milliers de références)
+const ptCatCb=[];function ptCat(f){if(PT&&PT.catalogue)f(PT.catalogue);else ptCatCb.push(f)}
+if(PT&&PT.catUrl&&!PT.catalogue)fetch(PT.catUrl).then(r=>r.ok?r.json():[]).then(L=>{PT.catalogue=L.map(([c,n,p,b])=>({c,n,p,b}));ptCatCb.forEach(f=>f(PT.catalogue))}).catch(()=>{});
 const YEAR=PT?(()=>{const d=new Date();return d.getMonth()===11?d.getFullYear()+1:d.getFullYear()})():2027;
 const U={derm:["Dermatologie","#0ea5e9"],hyg:["Hygiène","#14b8a6"],bebe:["Bébé / Maman","#f472b6"],nat:["Santé naturelle","#65a30d"],micro:["Micronutrition","#f59e0b"],otc:["Conseil OTC","#2563eb"],sol:["Solaire","#ea580c"]};
 const SLOTS=[{id:"t1",l:"TG 1",k:"tg",z:"Entrée"},{id:"t2",l:"TG 2",k:"tg",z:"Allée derm."},{id:"t3",l:"TG 3",k:"tg",z:"Allée bébé"},{id:"t4",l:"TG 4",k:"tg",z:"Centre"},{id:"t5",l:"TG 5",k:"tg",z:"Comptoir"},{id:"b1",l:"Bac 1",k:"bac",z:"Allée centrale"},{id:"b2",l:"Bac 2",k:"bac",z:"Entrée"},{id:"v1",l:"Vitrine",k:"autre",z:"Vitrine rue"},{id:"c1",l:"Comptoir",k:"autre",z:"Caisse / comptoir"},{id:"p1",l:"Présentoir",k:"autre",z:"Présentoir de sol"},{id:"o1",l:"Offre lot",k:"autre",z:"Multi-achat"},{id:"s1",l:"Communication",k:"autre",z:"SMS / réseaux sociaux"}];
@@ -300,7 +304,7 @@ const REFS={"Immunité & Hiver":[["Arkopharma Azinc Vitalité 30",12.9],["Pileje
 // ===== Références d'une opération : code CIP/EAN, désignation, ancien et nouveau prix, remise =====
 const RCAT=(()=>{const L=[["Arkopharma Azinc Vitalité 30 gél.",12.9],["Pileje Lactibiane Défenses 30",16.5],["Arkogélules Échinacée 45",9.9],["La Roche-Posay Lipikar Baume AP+M 400 ml",21.9],["Avène XeraCalm A.D Baume 400 ml",22.5],["Avène Cold Cream Crème mains 50 ml",7.9],["Mustela Hydra Bébé 300 ml",11.9],["Physiomer Bébé 115 ml",9.9],["Berocca Boost 28 cp",12.5],["Pileje Magnésium 30",14.9],["Humex Rhume 16 cp",7.9],["Strepsils Miel Citron 24 past.",7.9],["Drill Miel Rosat 24 past.",6.9],["Nuxe Coffret Prodigieux",29.9],["Caudalie Coffret Vinoperfect",34.9],["Mercurochrome Stick lèvres",3.9],["Mercurochrome Crème mains",4.5],["Physiomer Normal 135 ml",11.5],["Stérimar Nez sec 100 ml",9.5],["Puressentiel Spray assainissant 200 ml",14.9],["Ducray Anaphase+ Shampooing 400 ml",15.9],["Klorane Shampooing Quinine 400 ml",13.9],["Bioderma Sensibio H2O 500 ml",17.9],["La Roche-Posay Cicaplast B5+ 100 ml",15.5],["Avène Cicalfate+ 100 ml",14.9],["Nuxe Huile Prodigieuse 100 ml",32.9],["XLS Medical Capteur 3 graisses 120",59.9],["Arkopharma Euphytose 120 cp",14.9],["Supradyn Intensia 30 cp",13.9],["Elgydium Protection caries 75 ml",4.9],["Mustela Gel lavant 500 ml",13.9],["SVR Topialyse Baume Protect+ 400 ml",24.99],["Vaseline Original 100 ml",3.99],["Biafine Émulsion 186 g",9.9],["Juvamine Jambes légères 30",11.9]];
  return L.map(([n,p],i)=>({c:"34009"+String(30000000+((i+7)*7919*131)%69999999).padStart(8,"0"),n,p}))})();
-if(PT&&PT.catalogue&&PT.catalogue.length){RCAT.length=0;PT.catalogue.forEach(x=>RCAT.push(x))}
+ptCat(C=>{if(C.length){RCAT.length=0;C.forEach(x=>RCAT.push(x))}});
 const rf2=n=>n==null||isNaN(n)?"":n.toFixed(2).replace(".",",");
 const rnum=v=>{const n=parseFloat(String(v).replace(/\s|€/g,"").replace(",","."));return isFinite(n)?n:null};
 const rEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -487,16 +491,26 @@ function openDrawer(o,isNew){dOp=o;const sl=SLOTS.find(x=>x.id===o.s);const N=DI
  <div class="g2"><label>Emplacement<select name="s">${SLOTS.filter(x=>x.k===sl.k).map(x=>`<option value="${x.id}"${x.id===o.s?" selected":""}>${x.l} · ${x.z}${x.id!==o.s&&at(o.m,x.id)?" (occupé)":""}</option>`).join("")}</select></label><label>Mois<select name="m">${MONTHS.map((n,i)=>`<option value="${i}"${i===o.m?" selected":""}>${n}</option>`).join("")}</select></label></div>
  <input type="hidden" name="ca" value="${o.ca}"><label>Participation labo (€)<input name="coop" type="number" min="0" step="any" value="${o.coop}"></label>
  <div class="est" id="dest"></div>
- <div class="row2"><button class="btn" type="submit">Enregistrer</button><button class="btn ghostb" type="button" data-aff>🖨 Créer les affiches</button><button class="btn red" type="button" data-del>${isNew?"Annuler":"Supprimer la promotion"}</button></div>`;
+ <div class="row2"><button class="btn" type="submit">Enregistrer</button><button class="btn ghostb" type="button" data-aff>🖨 Créer les affiches</button><button class="btn red" type="button" data-del>${isNew?"Annuler":"Supprimer la promotion"}</button></div>
+ ${isNew?"":`<div class="row2 dupr"><button class="btn ghostb" type="button" data-dup>⧉ Reconduire le mois suivant</button><button class="btn ghostb" type="button" data-tplsave>☆ Enregistrer comme modèle</button></div>`}`;
+ if(isNew){const L=TPL.filter(t=>!t.k||t.k===sl.k);if(L.length){const w=document.createElement("label");w.className="tplpick";w.innerHTML=`Partir d'un modèle<select data-tplpick><option value="">Choisir un modèle…</option>${L.map(t=>`<option value="${TPL.indexOf(t)}">${esc(t.n)}${t.b?" · "+esc(t.b):""}</option>`).join("")}</select>`;$("df").prepend(w)}}
  dRX=RefsEditor($("drx"),o.refs,{d:o.d,mk:o.mk,onChange:t=>{const f=$("df");if(f&&f.ca&&t.q){f.ca.value=Math.round(t.ttc/1.2);dEst()}}});dEst();$("drawer").classList.add("open");$("scrim").classList.add("open");setTimeout(()=>$("df").t.focus(),50)}
 function dEst(){const f=$("df");const u=f.u.value,d=+f.d.value||0,ca=+f.ca.value||0;const coop=+f.coop.value||0;const mg=Math.round(ca*(MRG[u]-d/200));$("dest").innerHTML=`<span>Marge prévue estimée</span><b>${eur(mg)}${coop?` · avec le labo ${eur(mg+coop)}`:""}</b>`}
+// modèles d'opérations (enregistrés avec la pharmacie)
+let TPL=PT&&Array.isArray(PTD.tpl)?PTD.tpl:[];ptWatch("tpl",()=>TPL);
+const tplOf=o=>({n:o.t,k:(SLOTS.find(x=>x.id===o.s)||{}).k,t:o.t,b:o.b,u:o.u,d:o.d,mk:o.mk,coop:o.coop,refs:(o.refs||[]).map(r=>({c:r.c,n:r.n,op:r.op,np:r.np,man:r.man,q:r.q}))});
+function freeSlot(m,k,pref){if(pref&&!at(m,pref))return pref;const x=SLOTS.find(sl=>sl.k===k&&!at(m,sl.id));return x?x.id:null}
 const MRG={derm:.42,hyg:.36,bebe:.38,nat:.45,micro:.46,otc:.33,sol:.41};
 function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("open");if(dOp&&dOp.isNew)OPS=OPS.filter(o=>o!==dOp);dOp=null;render()}
 $("scrim").addEventListener("click",closeDrawer);addEventListener("keydown",e=>{if(e.key==="Escape"&&dOp)closeDrawer()});
 $("drawer").addEventListener("click",e=>{if(e.target.closest("[data-aff]")){const f=$("df"),sl=SLOTS.find(x=>x.id===f.s.value);const day=v=>+v.slice(8,10)||1;const mo=MONTHS[+f.m.value].toLowerCase();const R=dRX.get();if(!R.length){toast("Ajoute d'abord des références à l'opération.");return}location.href=affLink({t:f.t.value,b:f.b.value,mk:f.mk.value,refs:R,s:sl.l,per:`du ${day(f.ds.value)===1?"1er":day(f.ds.value)} au ${day(f.de.value)} ${mo} ${YEAR}`,fmt:sl.k==="tg"?"A4":"A5"});return}
+ if(e.target.closest("[data-dup]")){const o=dOp;if(o.m>=11){toast("Décembre : passe à l'année suivante pour reconduire.");return}const k=(SLOTS.find(x=>x.id===o.s)||{}).k;const s2=freeSlot(o.m+1,k,o.s);if(!s2){toast(`Aucun emplacement ${k==="tg"?"TG":k==="bac"?"bac":""} libre en ${MONTHS[o.m+1].toLowerCase()}.`);return}
+  const N=DIM(o.m+1);const c=enrich({...JSON.parse(JSON.stringify(o)),m:o.m+1,s:s2,id:(o.m+1)+"-"+s2,ds:Math.min(o.ds,N),de:o.ds===1&&o.de===DIM(o.m)?N:Math.min(o.de,N),plv:0,r:undefined});delete c.r;OPS.push(c);closeDrawer();toast(`« ${o.t} » reconduite en ${MONTHS[o.m+1].toLowerCase()} sur ${SLOTS.find(x=>x.id===s2).l}.`);return}
+ if(e.target.closest("[data-tplsave]")){const t=tplOf(dOp);const i=TPL.findIndex(x=>x.n===t.n&&x.k===t.k);if(i>=0)TPL[i]=t;else TPL.push(t);toast(i>=0?`Modèle « ${t.n} » mis à jour.`:`Modèle « ${t.n} » enregistré : tu le retrouves en créant une promotion.`);return}
  if(e.target.closest("[data-x]"))closeDrawer();else if(e.target.closest("[data-del]")){const o=dOp;if(!o.isNew){OPS=OPS.filter(x=>x!==o);toast(`« ${o.t} » supprimée.`);dOp=null}closeDrawer()}});
 $("df").addEventListener("input",e=>{dEst();if(dRX&&(e.target.name==="d"||e.target.name==="mk"))dRX.sync($("df").d.value,$("df").mk.value)});
-$("df").addEventListener("change",e=>{if(dRX&&e.target.name==="mk")dRX.sync($("df").d.value,$("df").mk.value)});
+$("df").addEventListener("change",e=>{const tp=e.target.closest("[data-tplpick]");if(tp&&tp.value!==""){const t=TPL[+tp.value];Object.assign(dOp,{t:t.t,b:t.b,u:t.u,d:t.d,mk:t.mk,coop:t.coop||0,refs:t.refs.map(r=>({...r}))});openDrawer(dOp,true);toast(`Modèle « ${t.n} » appliqué : vérifie les dates et les quantités.`);return}
+ if(dRX&&e.target.name==="mk")dRX.sync($("df").d.value,$("df").mk.value)});
 $("df").addEventListener("submit",e=>{e.preventDefault();const f=$("df"),o=dOp;const day=v=>+v.slice(8,10)||1;const m=+f.m.value,s=f.s.value;
  const other=OPS.find(x=>x!==o&&x.m===m&&x.s===s);if(other){other.m=o.m;other.s=o.s;other.id=other.m+"-"+other.s}
  const N=DIM(m);let ds=Math.min(N,day(f.ds.value)),de=Math.min(N,day(f.de.value));if(de<ds)[ds,de]=[de,ds];

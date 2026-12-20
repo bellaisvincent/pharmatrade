@@ -8,3 +8,4 @@ next-env.d.ts
 # écrans : aperçu généré
 ecrans/apercu/
 ecrans/__pycache__/
+import-auto/

@@ -103,11 +103,14 @@ __BNAV__
 {
 const PT=window.__PT__||null,PTD=(PT&&PT.docs)||{};
 const ptLast={},ptGet={};
-function ptSave(k,v){if(!PT)return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
+function ptSave(k,v){if(!PT||(PT.save&&!PT.save.includes(k)))return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
 function ptWatch(k,fn){if(!PT)return;ptGet[k]=fn;if(PTD[k]!==undefined)ptLast[k]=JSON.stringify(PTD[k])}
 function ptFlush(){for(const k in ptGet)try{ptSave(k,ptGet[k]())}catch(e){}}
 if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
 const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
+// catalogue de la pharmacie, chargé après l'affichage (rapide même avec des milliers de références)
+const ptCatCb=[];function ptCat(f){if(PT&&PT.catalogue)f(PT.catalogue);else ptCatCb.push(f)}
+if(PT&&PT.catUrl&&!PT.catalogue)fetch(PT.catUrl).then(r=>r.ok?r.json():[]).then(L=>{PT.catalogue=L.map(([c,n,p,b])=>({c,n,p,b}));ptCatCb.forEach(f=>f(PT.catalogue))}).catch(()=>{});
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);

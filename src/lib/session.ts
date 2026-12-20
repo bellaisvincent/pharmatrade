@@ -1,5 +1,6 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { asRole, ROLE_HEADER } from "./roles";
 import { getDb } from "./db";
 
 // Hypothèse MVP : pas encore d'authentification. Un utilisateur de démonstration
@@ -17,4 +18,9 @@ export async function currentPharmacy() {
 
 export async function pharmacyId() {
   return (await currentPharmacy()).current.id;
+}
+
+// Profil de la personne connectée (posé par src/proxy.ts)
+export async function currentRole() {
+  return asRole((await headers()).get(ROLE_HEADER));
 }

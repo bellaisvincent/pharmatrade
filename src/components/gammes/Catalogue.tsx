@@ -18,6 +18,7 @@ export default function Catalogue({ products, brands, families, universes }: { p
   const [sel, setSel] = useState<Set<number>>(new Set());
   const [bulk, setBulk] = useState({ family: "", rayon: "" });
   const [msg, setMsg] = useState("");
+  const [limit, setLimit] = useState(200);
   const toCheck = (p: ProductRow) => p.class_auto && (p.class_conf ?? 0) < 60;
   const rayons = useMemo(() => [...new Set(["Voies respiratoires", "Dermato", "Bébé / Maman", "Hygiène dentaire", "Santé naturelle", "Vitamines", "Petits prix", "Déodorants", "Capillaire", "Solaire", "Premiers soins", "Mat. médical", "Préservatifs / intime", "Douleur", "Digestion", "Hygiène", ...products.map((p) => p.rayon).filter(Boolean) as string[]])].sort((a, b) => a.localeCompare(b, "fr")), [products]);
 
@@ -68,12 +69,12 @@ export default function Catalogue({ products, brands, families, universes }: { p
       <div className="card overflow-x-auto">
         <table className="table">
           <thead><tr>
-            <th><input type="checkbox" aria-label="Tout sélectionner" checked={rows.length > 0 && rows.every((r) => sel.has(r.id))} onChange={(e) => setSel(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /></th>
+            <th><input type="checkbox" aria-label="Tout sélectionner" title="Sélectionner tous les produits filtrés" checked={rows.length > 0 && rows.every((r) => sel.has(r.id))} onChange={(e) => setSel(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /></th>
             <Th k="name">Produit</Th><Th k="brand">Marque</Th><th>Classement</th><th className="num">PA HT</th><th className="num">PV TTC</th><th className="num">Marge unit.</th>
             <Th k="tauxMarque" right>Tx marque</Th><th className="num">Tx marge</th><Th k="stock" right>Stock</Th><Th k="couverture" right>Couv. (mois)</Th><Th k="qty_12m" right>Qté 12 m</Th><Th k="revenue_12m" right>CA HT 12 m</Th><Th k="margin_12m" right>Marge 12 m</Th><th />
           </tr></thead>
           <tbody>
-            {rows.map((p) => (
+            {rows.slice(0, limit).map((p) => (
               <tr key={p.id} className={sel.has(p.id) ? "bg-pharma-50" : ""}>
                 <td><input type="checkbox" aria-label={`Sélectionner ${p.name}`} checked={sel.has(p.id)} onChange={(e) => { const n = new Set(sel); if (e.target.checked) n.add(p.id); else n.delete(p.id); setSel(n); }} /></td>
                 <td><div className="font-medium">{p.name}</div><div className="text-xs text-gray-500">{p.ean ?? "—"}</div></td>
@@ -100,6 +101,12 @@ export default function Catalogue({ products, brands, families, universes }: { p
             ))}
           </tbody>
         </table>
+        {rows.length > limit && (
+          <div className="border-t border-gray-100 p-3 text-center text-sm text-gray-500">
+            {limit} produits affichés sur {rows.length}.{" "}
+            <button className="font-semibold text-pharma-700 underline" onClick={() => setLimit(limit + 500)}>Afficher 500 de plus</button>
+          </div>
+        )}
       </div>
 
       {editing && (

@@ -16,7 +16,7 @@ const TABS = [
   { href: "/gammes", label: "Catalogue", icon: Boxes },
 ];
 
-export default function TopNav({ pharmacies, currentId, canLogout }: { pharmacies: { id: number; name: string }[]; currentId: number; canLogout?: boolean }) {
+export default function TopNav({ pharmacies, currentId, canLogout, hide = [] }: { pharmacies: { id: number; name: string }[]; currentId: number; canLogout?: boolean; hide?: string[] }) {
   const path = usePathname();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -29,7 +29,7 @@ export default function TopNav({ pharmacies, currentId, canLogout }: { pharmacie
           <img src="/logo.png" alt="PharmaTrade" width={188} height={44} className="h-10 w-auto rounded-lg bg-white px-2 py-0.5" />
         </a>
         <nav className="flex flex-1 items-end gap-1 overflow-x-auto">
-          {TABS.map((t) => (
+          {TABS.filter((t) => !hide.includes(t.href)).map((t) => (
             <a
               key={t.href}
               href={t.href}

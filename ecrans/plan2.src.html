@@ -174,11 +174,14 @@ __BNAV__
 {
 const PT=window.__PT__||null,PTD=(PT&&PT.docs)||{};
 const ptLast={},ptGet={};
-function ptSave(k,v){if(!PT)return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
+function ptSave(k,v){if(!PT||(PT.save&&!PT.save.includes(k)))return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
 function ptWatch(k,fn){if(!PT)return;ptGet[k]=fn;if(PTD[k]!==undefined)ptLast[k]=JSON.stringify(PTD[k])}
 function ptFlush(){for(const k in ptGet)try{ptSave(k,ptGet[k]())}catch(e){}}
 if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
 const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
+// catalogue de la pharmacie, chargé après l'affichage (rapide même avec des milliers de références)
+const ptCatCb=[];function ptCat(f){if(PT&&PT.catalogue)f(PT.catalogue);else ptCatCb.push(f)}
+if(PT&&PT.catUrl&&!PT.catalogue)fetch(PT.catUrl).then(r=>r.ok?r.json():[]).then(L=>{PT.catalogue=L.map(([c,n,p,b])=>({c,n,p,b}));ptCatCb.forEach(f=>f(PT.catalogue))}).catch(()=>{});
 __PLAN__
 const U={derm:["Dermatologie","#0ea5e9",.42],hyg:["Hygiène","#14b8a6",.36],bebe:["Bébé / Maman","#f472b6",.38],nat:["Santé naturelle","#65a30d",.45],micro:["Micronutrition","#f59e0b",.46],otc:["Conseil OTC","#2563eb",.33],sol:["Solaire","#ea580c",.41]};
 const CA={derm:61200,hyg:22800,bebe:41500,nat:33900,micro:38200,otc:52600};
@@ -193,7 +196,7 @@ const O=(m,at,k,t,b,u,d,ca,bud,r)=>({id:++seq,m,at,k,t,b,u,d,s:1,e:m===0?31:28,c
 // ===== Références d'une opération : code CIP/EAN, désignation, ancien et nouveau prix, remise =====
 const RCAT=(()=>{const L=[["Arkopharma Azinc Vitalité 30 gél.",12.9],["Pileje Lactibiane Défenses 30",16.5],["Arkogélules Échinacée 45",9.9],["La Roche-Posay Lipikar Baume AP+M 400 ml",21.9],["Avène XeraCalm A.D Baume 400 ml",22.5],["Avène Cold Cream Crème mains 50 ml",7.9],["Mustela Hydra Bébé 300 ml",11.9],["Physiomer Bébé 115 ml",9.9],["Berocca Boost 28 cp",12.5],["Pileje Magnésium 30",14.9],["Humex Rhume 16 cp",7.9],["Strepsils Miel Citron 24 past.",7.9],["Drill Miel Rosat 24 past.",6.9],["Nuxe Coffret Prodigieux",29.9],["Caudalie Coffret Vinoperfect",34.9],["Mercurochrome Stick lèvres",3.9],["Mercurochrome Crème mains",4.5],["Physiomer Normal 135 ml",11.5],["Stérimar Nez sec 100 ml",9.5],["Puressentiel Spray assainissant 200 ml",14.9],["Ducray Anaphase+ Shampooing 400 ml",15.9],["Klorane Shampooing Quinine 400 ml",13.9],["Bioderma Sensibio H2O 500 ml",17.9],["La Roche-Posay Cicaplast B5+ 100 ml",15.5],["Avène Cicalfate+ 100 ml",14.9],["Nuxe Huile Prodigieuse 100 ml",32.9],["XLS Medical Capteur 3 graisses 120",59.9],["Arkopharma Euphytose 120 cp",14.9],["Supradyn Intensia 30 cp",13.9],["Elgydium Protection caries 75 ml",4.9],["Mustela Gel lavant 500 ml",13.9],["SVR Topialyse Baume Protect+ 400 ml",24.99],["Vaseline Original 100 ml",3.99],["Biafine Émulsion 186 g",9.9],["Juvamine Jambes légères 30",11.9]];
  return L.map(([n,p],i)=>({c:"34009"+String(30000000+((i+7)*7919*131)%69999999).padStart(8,"0"),n,p}))})();
-if(PT&&PT.catalogue&&PT.catalogue.length){RCAT.length=0;PT.catalogue.forEach(x=>RCAT.push(x))}
+ptCat(C=>{if(C.length){RCAT.length=0;C.forEach(x=>RCAT.push(x))}});
 const rf2=n=>n==null||isNaN(n)?"":n.toFixed(2).replace(".",",");
 const rnum=v=>{const n=parseFloat(String(v).replace(/\s|€/g,"").replace(",","."));return isFinite(n)?n:null};
 const rEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

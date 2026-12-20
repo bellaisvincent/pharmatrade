@@ -62,6 +62,8 @@ def tr(name):
     s=s.replace('</head>','<script>window.__PT__=__PT_JSON__;</script>\n<style>.ph{display:flex;align-items:center;gap:10px}.ph a{color:#fff;opacity:.85;text-decoration:none;font-size:12.5px}.ph a:hover{opacity:1;text-decoration:underline}.ph select{background:transparent;color:#fff;border:0;font:inherit;cursor:pointer}.ph select option{color:#111}</style>\n</head>',1)
     assert 'Aperçu' not in s.split('<script>',1)[0] or name=='index', name
     s=s.replace('Aperçu de la refonte visuelle de Pharma Trade','Pharma Trade')
+    # mode rayon (téléphone) : bouton flottant
+    s=s.replace('</body>','<a class="ptscan" href="/rayon" aria-label="Mode rayon : scanner un produit" title="Mode rayon">📷</a><style>.ptscan{display:none}@media(max-width:700px){.ptscan{display:grid;place-items:center;position:fixed;right:14px;bottom:78px;z-index:45;width:54px;height:54px;border-radius:999px;background:#157a46;color:#fff;font-size:24px;text-decoration:none;box-shadow:0 4px 14px #0004}}@media print{.ptscan{display:none!important}}</style>\n</body>',1)
     return s
 out={n:tr(n) for n in ROUTES}
 ts='// Fichier généré à partir des écrans validés (ne pas modifier à la main : voir modules/README.md).\n// Chaque écran est une page HTML autonome ; le serveur y injecte les données de la pharmacie (window.__PT__).\n'

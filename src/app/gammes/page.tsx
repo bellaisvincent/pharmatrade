@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { PageTitle } from "@/components/ui";
 import Catalogue from "@/components/gammes/Catalogue";
 import ImportPanel from "@/components/gammes/ImportPanel";
+import { autoImportStatus } from "@/lib/import/auto";
 import { saveBrand } from "@/lib/actions";
 import { eur, pct, num } from "@/lib/calc";
 
@@ -79,6 +80,14 @@ async function ImportTab({ pid }: { pid: number }) {
           <p className="mt-2">Les produits sont rapprochés par EAN (ou par désignation à défaut) : un réimport met à jour prix et stocks sans créer de doublon. Les ventes sont enregistrées par mois.</p>
           <a className="btn-ghost mt-3" href="/modele-import-winpharma.csv" download>Télécharger un fichier modèle</a>
         </div>
+        {autoImportStatus() && (
+          <div className="card p-4 text-sm text-gray-600">
+            <div className="card-title mb-2">Import automatique</div>
+            <p>Dépose tes exports Winpharma (ou programme Winpharma pour les enregistrer) dans ce dossier : ils sont importés dans la minute, tant que l&apos;appli est lancée.</p>
+            <code className="mt-2 block break-all rounded bg-gray-100 px-2 py-1 text-xs text-gray-800">{autoImportStatus()!.dir}</code>
+            {autoImportStatus()!.last && <p className="mt-2 text-xs">Dernier : {autoImportStatus()!.last}</p>}
+          </div>
+        )}
         <div className="card p-4">
           <div className="card-title mb-2">Derniers imports</div>
           {log.length === 0 ? <p className="text-sm text-gray-500">Aucun import pour l&apos;instant.</p> : (

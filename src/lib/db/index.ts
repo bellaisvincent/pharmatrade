@@ -61,6 +61,8 @@ async function init(): Promise<Db> {
   await db.exec(SCHEMA_SQL);
   const [{ n }] = await db.query<{ n: number }>("select count(*)::int as n from pharmacies");
   if (n === 0) await seedDemo(db);
+  // import Winpharma automatique (dossier surveillé) sur l'installation locale
+  if (!process.env.VERCEL) import("../import/auto").then((m) => m.startAutoImport()).catch(() => {});
   return db;
 }
 

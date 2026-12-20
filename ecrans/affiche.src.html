@@ -184,11 +184,14 @@ __BNAV__
 {
 const PT=window.__PT__||null,PTD=(PT&&PT.docs)||{};
 const ptLast={},ptGet={};
-function ptSave(k,v){if(!PT)return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
+function ptSave(k,v){if(!PT||(PT.save&&!PT.save.includes(k)))return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
 function ptWatch(k,fn){if(!PT)return;ptGet[k]=fn;if(PTD[k]!==undefined)ptLast[k]=JSON.stringify(PTD[k])}
 function ptFlush(){for(const k in ptGet)try{ptSave(k,ptGet[k]())}catch(e){}}
 if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
 const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
+// catalogue de la pharmacie, chargé après l'affichage (rapide même avec des milliers de références)
+const ptCatCb=[];function ptCat(f){if(PT&&PT.catalogue)f(PT.catalogue);else ptCatCb.push(f)}
+if(PT&&PT.catUrl&&!PT.catalogue)fetch(PT.catUrl).then(r=>r.ok?r.json():[]).then(L=>{PT.catalogue=L.map(([c,n,p,b])=>({c,n,p,b}));ptCatCb.forEach(f=>f(PT.catalogue))}).catch(()=>{});
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){const t=$("toast");t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,2600)}
@@ -213,7 +216,7 @@ const EX=[
  {...BLANK,brand:"Vaseline",l1:"Original",l2:"Protecting Jelly",mech:"prix",price:"3,99",img:IMG_VAS,fmt:"A5"}
 ];
 let S={...EX[0]};
-if(PT&&PT.catalogue&&PT.catalogue.length){const keep=CAT.filter(c=>c.img);CAT.length=0;keep.forEach(c=>CAT.push(c));PT.catalogue.forEach(x=>{const b=x.b||"";let n=x.n||"";if(b&&n.toLowerCase().startsWith(b.toLowerCase()))n=n.slice(b.length).trim();CAT.push({b,bs:"",l1:"",l2:n,p:x.p,c:x.c})})}
+ptCat(C=>{if(!C.length)return;const keep=CAT.filter(c=>c.img);CAT.length=0;keep.forEach(c=>CAT.push(c));C.forEach(x=>{const b=x.b||"";let n=x.n||"";if(b&&n.toLowerCase().startsWith(b.toLowerCase()))n=n.slice(b.length).trim();CAT.push({b,bs:"",l1:"",l2:n,p:x.p,c:x.c})})});
 let saved;try{saved=JSON.parse(localStorage.getItem("pt_affiches")||"null")}catch(e){saved=null}
 if(PT)saved=Array.isArray(PTD.affiches)?PTD.affiches:null;
 if(!Array.isArray(saved))saved=EX.map((x,i)=>({...x,id:"ex"+i}));

@@ -23,7 +23,8 @@ En ligne de commande : `npm install` puis `npm run dev`.
 2. Projet Supabase (région Europe) : récupérer la chaîne de connexion *Transaction pooler* (port 6543).
 3. Vercel : importer le dépôt, puis définir les variables d'environnement :
    - `DATABASE_URL` = chaîne de connexion Supabase (avec le mot de passe de la base) ;
-   - `APP_PASSWORD` = mot de passe d'accès au site (écran de connexion).
+   - `APP_PASSWORD` = mot de passe d'accès au site (écran de connexion), profil **titulaire** (tout).
+   - facultatif : `APP_PASSWORD_ADJOINT` (tout sauf les accords labos) et `APP_PASSWORD_PREPARATEUR` (consultation du plan, du plan promo et des planogrammes, affiches, mode rayon).
 4. Au premier affichage, les tables et les données de démonstration sont créées automatiquement dans Supabase.
 
 Sans `APP_PASSWORD` (en local), il n'y a pas d'écran de connexion.
@@ -47,3 +48,13 @@ Sans `APP_PASSWORD` (en local), il n'y a pas d'écran de connexion.
 - Taux de marque = marge / PV HT ; taux de marge = marge / PA HT.
 - Import : colonnes reconnues par synonymes courants (Code CIP, Désignation, Laboratoire, PA HT, PV TTC…), association corrigeable avant import. Le format exact des exports Winpharma reste à valider sur un vrai fichier.
 - Fond de plan : images (PNG, JPG, SVG). PDF et DXF prévus plus tard.
+
+
+## Écrans, import automatique et mode rayon
+
+- Les écrans principaux sont générés depuis `ecrans/` (voir `ecrans/README.md`) : `python3 ecrans/build.py`.
+- **Import automatique** (version installée sur le PC) : tout export CSV ou Excel déposé dans le dossier `import-auto/`
+  (ou `IMPORT_DIR`) est importé dans la minute, puis rangé dans `import-auto/traites` (ou `erreurs` avec un `.log`).
+  `IMPORT_PHARMACY_ID` choisit la pharmacie (par défaut la première). `AUTO_IMPORT=0` le désactive.
+- **Classement automatique** des produits à l'import (univers, famille, rayon) : `src/lib/import/classify.ts`.
+- **Mode rayon** sur téléphone : `/rayon` (scan du code-barres ou du DataMatrix quand le navigateur le permet, fiche produit, affiche, photo de contrôle).
