@@ -9,6 +9,10 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+rem Anciennes pages remplacees par les nouveaux ecrans (mise a jour par-dessus une ancienne version)
+if exist "src\app\page.tsx" del /q "src\app\page.tsx"
+if exist "src\app\plan\page.tsx" del /q "src\app\plan\page.tsx"
+if exist ".next" rmdir /s /q ".next"
 echo Verification des dependances (1 a 3 minutes la premiere fois)...
 call npm install --no-audit --no-fund
 echo Demarrage de Pharma Trade sur http://localhost:3000 ...
