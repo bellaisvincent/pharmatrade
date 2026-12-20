@@ -58,3 +58,13 @@ Sans `APP_PASSWORD` (en local), il n'y a pas d'écran de connexion.
   `IMPORT_PHARMACY_ID` choisit la pharmacie (par défaut la première). `AUTO_IMPORT=0` le désactive.
 - **Classement automatique** des produits à l'import (univers, famille, rayon) : `src/lib/import/classify.ts`.
 - **Mode rayon** sur téléphone : `/rayon` (scan du code-barres ou du DataMatrix quand le navigateur le permet, fiche produit, affiche, photo de contrôle).
+- **Formats d'import acceptés** (`src/lib/import/parse.ts`) : CSV/TXT (`;` `,` tabulation `|` ou colonnes fixes ; UTF-8, Windows-1252 ou UTF-16),
+  XLS/XLSX/ODS (feuille la plus remplie). Lignes de titre, en-têtes répétés et lignes de total ignorés ; nombres `1 234,56`, `1.234,56`, `(12)` ;
+  codes CIP avec apostrophe ou `.0` ; CIP7 rangé en référence ; ventes jour par jour additionnées par mois ; export en colonnes mensuelles
+  (« Janv. 2026 », « 2026-02 »…) importé mois par mois. Les associations de colonnes corrigées à la main sont retenues par forme de fichier
+  (`src/lib/import/memory.ts`, document `imap`) et réutilisées par l'import automatique.
+- **Résultats des opérations** : `opsPerf` (`src/lib/modules.ts`) calcule pour chaque opération (mois en cours et 13 mois passés) les ventes de
+  ses références, la vente habituelle (moyenne des 3 mois précédents) et le stock ; les écrans en tirent le suivi d'écoulement, les alertes de
+  rupture et le bilan avec verdict (`ecrans/perf.js`). Bon de commande par opération dans le Plan promo (CSV, impression, copie).
+- **Enregistrement sûr** : chaque document porte une version (`updated_at`) ; si un autre poste l'a modifié entre-temps, l'écran est prévenu
+  (409) au lieu d'écraser, et un bandeau signale tout échec d'enregistrement.

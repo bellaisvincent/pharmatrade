@@ -109,6 +109,7 @@ if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
 const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
 // catalogue de la pharmacie, chargé après l'affichage (rapide même avec des milliers de références)
 const ptCatCb=[];function ptCat(f){if(PT&&PT.catalogue)f(PT.catalogue);else ptCatCb.push(f)}
+__PERFJS__
 if(PT&&PT.catUrl&&!PT.catalogue)fetch(PT.catUrl).then(r=>r.ok?r.json():[]).then(L=>{PT.catalogue=L.map(([c,n,p,b])=>({c,n,p,b}));ptCatCb.forEach(f=>f(PT.catalogue))}).catch(()=>{});
 const FMn=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const TD=PT?new Date():new Date(2026,11,20);
@@ -138,9 +139,16 @@ function ptA(){const A=[];const L=PT.docs.labos||{};const days=(a,b)=>Math.round
  if(noq.length)A.push({c:"info",t:`${noq.length} opération${noq.length>1?"s":""} sans quantité commandée`,s:noq.slice(0,3).map(o=>"« "+o.t+" »").join(", ")+" : indique les références et les quantités commandées.",a:"Compléter",h:"planning.html"});
  const unpl=PO.filter(o=>!o.s&&o.y*12+o.m>=TD.getFullYear()*12+TD.getMonth());
  if(unpl.length)A.push({c:"info",t:`${unpl.length} opération${unpl.length>1?"s":""} à placer sur le plan`,s:unpl.slice(0,3).map(o=>"« "+o.t+" »").join(", "),a:"Placer",h:"plan.html"});
- const R=PT.real||{};opsOf(TD.getFullYear(),TD.getMonth()).forEach(o=>{const r=R[o.y+"-"+o.m+"-"+o.s];if(r==null||!o.ca)return;const tf=Math.min(1,TD.getDate()/(o.de||30));
-  if(tf>.3&&r/o.ca<tf*.6)A.push({c:"crit",t:`« ${o.t} » en retard : ${Math.round(r/o.ca*100)} % du CA prévu`,s:`${slL(o.s)} · il reste ${Math.max(0,(o.de||30)-TD.getDate())} jours.`,a:"Voir sur le plan",h:"plan.html"});
-  else if(r>=o.ca)A.push({c:"good",t:`« ${o.t} » dépasse son objectif`,s:`${Math.round(r/o.ca*100)} % du CA prévu. Vérifie le stock.`,a:"Voir",h:"plan.html"})});
+ // suivi d'écoulement des opérations en cours et bilans, d'après les ventes importées
+ const PF=(PT.perf&&PT.perf.ops)||{};const an=o=>ptAna({...o,ds:o.ds||1,de:o.de||new Date(o.y,o.m+1,0).getDate()},PF[o.y+"-"+o.m+"-"+o.s],TD);
+ opsOf(TD.getFullYear(),TD.getMonth()).forEach(o=>{const a=an(o);if(!a)return;
+  if(a.ph==="cours"){if(a.verdict[0]==="bad")A.push({c:"crit",t:`« ${o.t} » : écoulement en retard`,s:`${slL(o.s)} · ${ptPct(a.e||0)} vendu à ${ptPct(a.tf)} de la durée, projection ${ptPct(a.proj||0)} à la fin.`,a:"Voir sur le plan",h:"plan.html"});
+   else if(a.proj>1.05)A.push({c:"good",t:`« ${o.t} » se vend vite`,s:`${slL(o.s)} · projection ${ptPct(a.proj)} des quantités commandées.`,a:"Voir",h:"plan.html"});
+   const rr=a.R.filter(r=>r.rupt!=null);if(rr.length)A.push({c:"warn",t:`Rupture à prévoir : ${rr[0].n}`,s:`« ${o.t} » · stock ${rr[0].st}, recommande ${rr[0].reco} unité${rr[0].reco>1?"s":""}${rr.length>1?` (et ${rr.length-1} autre${rr.length>2?"s":""} référence${rr.length>2?"s":""})`:""}.`,a:"Voir",h:"plan.html"})}
+  else A.push({c:a.verdict[0]==="bad"?"warn":"info",t:`Bilan « ${o.t} » : ${a.verdict[1].toLowerCase()}`,s:`${slL(o.s)} · ${a.rCA!=null?ptPct(a.rCA)+" du CA prévu":""}${a.e!=null?", "+ptPct(a.e)+" écoulé":""}.`,a:"Voir",h:"plan.html"})});
+ {const pm=new Date(TD.getFullYear(),TD.getMonth()-1,1);const B=opsOf(pm.getFullYear(),pm.getMonth()).map(o=>[o,an(o)]).filter(x=>x[1]);
+  if(B.length){const bad=B.filter(x=>x[1].verdict[0]==="bad").length,good=B.filter(x=>x[1].verdict[0]==="good").length;
+   A.push({c:bad?"warn":"good",t:`Bilans de ${FMn[pm.getMonth()]} : ${good} à reconduire, ${bad} à revoir`,s:B.slice(0,3).map(([o,a])=>`« ${o.t} » ${ptPct(a.rCA!=null?a.rCA:a.e||0)}`).join(", ")+(B.length>3?"…":""),a:"Voir",h:"plan.html"})}}
  if(!A.length)A.push({c:"good",t:"Rien d'urgent",s:"Tout est à jour pour le moment.",a:"Plan promo",h:"planning.html"});
  const o={crit:0,warn:1,info:2,good:3};return A.sort((a,b)=>o[a.c]-o[b.c])}
 function ptO(){const R=PT.real||{};const y=TD.getFullYear(),m=TD.getMonth();return opsOf(y,m).filter(o=>o.k==="tg"||o.k==="bac").map(o=>({tag:slL(o.s),bac:o.k==="bac"?1:0,t:o.t,s:`${o.b||""} · jusqu'au ${String(o.de||30).padStart(2,"0")}/${String(m+1).padStart(2,"0")}`,real:R[o.y+"-"+o.m+"-"+o.s]||0,prev:o.ca||1,time:Math.min(1,Math.max(0,(TD.getDate()-(o.ds||1)+1)/((o.de||30)-(o.ds||1)+1)))}))}

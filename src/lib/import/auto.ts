@@ -2,7 +2,8 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { getDb } from "@/lib/db";
-import { readTable, guessMapping } from "./parse";
+import { readTable, guessMapping, monthColumns } from "./parse";
+import { rememberedMapping } from "./memory";
 import { runImport } from "./run";
 
 // Import Winpharma automatique (version installée sur le PC) : tout fichier CSV ou Excel déposé dans le dossier
@@ -27,8 +28,13 @@ Pharma Trade vérifie ce dossier toutes les minutes tant que l'appli est lancée
 - il est ensuite déplacé dans « traites » ;
 - en cas de problème, il va dans « erreurs » avec un fichier .log qui explique pourquoi.
 
-Le mois des ventes est pris dans la colonne Mois si elle existe, sinon dans le nom du fichier
-(par exemple ventes-2027-01.csv), sinon c'est le mois précédent.
+Le mois des ventes est pris dans la colonne Mois ou Date si elle existe (les ventes jour par jour
+sont additionnées par mois), sinon dans le nom du fichier (par exemple ventes-2027-01.csv),
+sinon c'est le mois précédent. Un export avec une colonne par mois (Janv. 2026, Févr. 2026…)
+est importé mois par mois.
+
+Si un fichier n'est pas reconnu, importe-le une fois depuis « Catalogue et import » en
+corrigeant les colonnes : Pharma Trade retient l'association pour les fichiers suivants.
 `;
 
 function monthOf(name: string) {
@@ -56,13 +62,14 @@ async function tick(dir: string) {
       const buf = fs.readFileSync(p);
       const rows = readTable(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, f);
       if (rows.length < 2) throw new Error("le fichier ne contient pas de données");
-      const mapping = guessMapping(rows[0]);
-      if (mapping.name === undefined && mapping.ean === undefined) throw new Error("colonnes non reconnues : il faut au moins un code EAN/CIP ou une désignation");
       const db = await getDb();
       const wanted = Number(process.env.IMPORT_PHARMACY_ID) || null;
       const [ph] = await db.query<{ id: number }>("select id from pharmacies where ($1::int is null or id=$1) order by id limit 1", [wanted]);
       if (!ph) throw new Error("aucune pharmacie trouvée");
-      const s = await runImport(ph.id, rows.slice(1), mapping, `auto : ${f}`, monthOf(f));
+      const mapping = (await rememberedMapping(ph.id, rows[0])) ?? guessMapping(rows[0]);
+      if (mapping.name === undefined && mapping.ean === undefined && mapping.reference === undefined)
+        throw new Error("colonnes non reconnues : il faut au moins un code EAN/CIP ou une désignation. Importe ce fichier une fois depuis l'écran Catalogue et import pour associer les colonnes : les suivants seront reconnus.");
+      const s = await runImport(ph.id, rows.slice(1), mapping, `auto : ${f}`, monthOf(f), mapping.qty_sold === undefined ? monthColumns(rows[0]) : []);
       move(p, path.join(dir, "traites"), f);
       g.__ptAuto!.last = `${new Date().toLocaleString("fr-FR")} : ${f} importé (${s.created} créés, ${s.updated} mis à jour, ${s.sales} ventes)`;
     } catch (e) {

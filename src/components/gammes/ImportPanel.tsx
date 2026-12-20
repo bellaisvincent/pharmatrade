@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, FileSpreadsheet, Check } from "lucide-react";
 
-type Preview = { headers: string[]; sample: string[][]; total: number; mapping: Record<string, number>; fields: Record<string, { label: string; required: boolean }> };
+type Preview = { headers: string[]; sample: string[][]; total: number; mapping: Record<string, number>; remembered?: boolean; months?: { i: number; h: string; month: string }[]; fields: Record<string, { label: string; required: boolean }> };
 
 export default function ImportPanel() {
   const router = useRouter();
@@ -13,7 +13,7 @@ export default function ImportPanel() {
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [res, setRes] = useState<Record<string, number> | null>(null);
+  const [res, setRes] = useState<{ [k: string]: number | string[] } | null>(null);
 
   const load = async (f: File) => {
     setFile(f); setErr(null); setRes(null); setBusy(true);
@@ -42,7 +42,7 @@ export default function ImportPanel() {
       >
         <Upload className="h-8 w-8 text-pharma-600" />
         <div className="mt-2 font-semibold">Déposez un export Winpharma ou cliquez pour choisir</div>
-        <div className="text-xs text-gray-500">CSV (; , ou tabulation, UTF-8 ou Windows-1252), XLS, XLSX</div>
+        <div className="text-xs text-gray-500">CSV, TXT, XLS, XLSX : liste de produits, stock, ventes du mois ou ventes mois par mois. Les colonnes sont reconnues automatiquement et tu peux les corriger.</div>
         <input type="file" className="hidden" accept=".csv,.txt,.xls,.xlsx,.ods" onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} />
       </label>
       {busy && <p className="mt-3 text-sm text-gray-500">Traitement…</p>}
@@ -51,6 +51,12 @@ export default function ImportPanel() {
         <div className="mt-4">
           <div className="mb-2 flex items-center gap-2 text-sm"><FileSpreadsheet className="h-4 w-4 text-pharma-600" /><b>{file?.name}</b> · {prev.total} lignes · {prev.headers.length} colonnes</div>
           <div className="card-title mb-2">Association des colonnes</div>
+          {prev.remembered && <p className="mb-2 rounded bg-pharma-50 p-2 text-xs text-pharma-800">Fichier déjà connu : les colonnes sont associées comme la dernière fois.</p>}
+          {!!prev.months?.length && (mapping.qty_sold === undefined || mapping.qty_sold < 0) && (
+            <p className="mb-2 rounded bg-sky-50 p-2 text-xs text-sky-800">
+              Ventes par mois détectées en colonnes ({prev.months.length} mois, de {prev.months[0].month.split("-").reverse().join("/")} à {prev.months[prev.months.length - 1].month.split("-").reverse().join("/")}) : elles seront importées mois par mois.
+            </p>
+          )}
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries(prev.fields).map(([k, f]) => (
               <div key={k}>
@@ -77,7 +83,11 @@ export default function ImportPanel() {
       )}
       {res && (
         <div className="mt-4 rounded-lg bg-pharma-50 p-3 text-sm text-pharma-800">
-          Import terminé : {res.created} produits créés, {res.updated} mis à jour, {res.sales} lignes de ventes, {res.brands} marques et {res.families} familles ajoutées{res.skipped ? `, ${res.skipped} lignes ignorées` : ""}.{res.classified ? ` Classement automatique : ${res.classified} produits rangés par univers, famille et rayon${res.toCheck ? `, ${res.toCheck} à vérifier (filtre « À vérifier » du catalogue)` : ""}.` : ""}
+          Import terminé : {String(res.created)} produits créés, {String(res.updated)} mis à jour, {String(res.sales)} lignes de ventes
+          {Array.isArray(res.months) && res.months.length ? ` (${res.months.length === 1 ? "mois " + res.months[0].split("-").reverse().join("/") : `${res.months.length} mois, de ${res.months[0].split("-").reverse().join("/")} à ${res.months[res.months.length - 1].split("-").reverse().join("/")}`})` : ""}
+          , {String(res.brands)} marques et {String(res.families)} familles ajoutées{res.skipped ? `, ${res.skipped} lignes ignorées` : ""}.
+          {res.classified ? ` Classement automatique : ${res.classified} produits rangés par univers, famille et rayon${res.toCheck ? `, ${res.toCheck} à vérifier (filtre « À vérifier » du catalogue)` : ""}.` : ""}
+          {res.badCodes ? <span className="mt-1 block text-amber-700">{String(res.badCodes)} codes CIP abîmés par Excel (affichés en « 3,40E+12 ») : ces produits ont été rapprochés par leur désignation. Pour éviter cela, exporte en CSV plutôt qu'en Excel.</span> : null}
         </div>
       )}
     </div>

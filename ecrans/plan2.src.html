@@ -186,6 +186,7 @@ if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
 const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
 // catalogue de la pharmacie, chargé après l'affichage (rapide même avec des milliers de références)
 const ptCatCb=[];function ptCat(f){if(PT&&PT.catalogue)f(PT.catalogue);else ptCatCb.push(f)}
+__PERFJS__
 if(PT&&PT.catUrl&&!PT.catalogue)fetch(PT.catUrl).then(r=>r.ok?r.json():[]).then(L=>{PT.catalogue=L.map(([c,n,p,b])=>({c,n,p,b}));ptCatCb.forEach(f=>f(PT.catalogue))}).catch(()=>{});
 __PLAN__
 const U={derm:["Dermatologie","#0ea5e9",.42],hyg:["Hygiène","#14b8a6",.36],bebe:["Bébé / Maman","#f472b6",.38],nat:["Santé naturelle","#65a30d",.45],micro:["Micronutrition","#f59e0b",.46],otc:["Conseil OTC","#2563eb",.33],sol:["Solaire","#ea580c",.41]};
@@ -262,6 +263,11 @@ let PTOTHER=[];
 const ptOpsOut=()=>PTOTHER.concat(OPS.map(o=>{const {id,at,e,s,m,...c}=o;const M=MON[m];return{...c,y:M[2],m:M[3]-1,s:at||null,ds:s,de:e}}));
 if(PT&&Array.isArray(PTD.ops)){OPS=[];PTD.ops.forEach(c=>{const i=MON.findIndex(x=>x[2]===c.y&&x[3]===c.m+1);const el=c.s?EL.find(e=>e.id===c.s):null;const k=el?el.k:c.k;
  if(i<0||(k!=="tg"&&k!=="bac")){PTOTHER.push(c);return}const {s,ds,de,y,m,...r}=c;OPS.push({...r,id:++seq,m:i,at:el?c.s:null,k,s:ds||1,e:de||new Date(c.y,c.m+1,0).getDate()})})}
+// résultats réels (ventes importées) : remplacent les résultats de démonstration dès qu'un import de ventes existe
+if(PT&&PT.perf&&PT.perf.last){const PF=PT.perf.ops||{};
+ OPS.forEach(o=>{const M=MON[o.m];const P=o.at&&PF[M[2]+"-"+(M[3]-1)+"-"+o.at];if(!P){delete o.r;return}const Q=(o.refs||[]).reduce((t,r)=>t+(r.q||0),0);
+  const a=ptAna({y:M[2],m:M[3]-1,ds:o.s,de:o.e,ca:o.ca,refs:o.refs},P,new Date());o.r={ca:P.ca,mg:P.mg,units:P.q,implant:Math.max(Q,P.q)||1,w:[],rupt:a?a.R.filter(r=>r.rupt!=null):[]}});
+ (PTD.ops||[]).forEach(c=>{const P=c.s&&PF[c.y+"-"+c.m+"-"+c.s];if(P)c.r={ca:P.ca,mg:P.mg}})}
 const HIST={t1:[["Nov. 2026","Coffrets beauté","nat",2380,2610]],t2:[["Nov. 2026","Peaux sensibles","derm",1640,1490]],t3:[["Nov. 2026","Bébé coffrets","bebe",980,1120]],t4:[["Nov. 2026","Immunité","micro",1100,870]],t5:[["Nov. 2026","Maux d'hiver","otc",1420,1610]],b1:[["Nov. 2026","Déstockage solaire","sol",350,410]],b2:[]};
 const SUGG=[[["Vitamines hiver","Berocca, Supradyn","micro",15,940],["Sommeil & stress","Euphytose, Arkopharma","nat",15,820]],[["Sommeil & stress","Euphytose, Arkopharma","nat",15,820],["Détox janvier","Pileje","micro",15,760]],[["Vitamines","Berocca, Supradyn","micro",15,940],["Bébé ORL","Physiomer","bebe",15,640],["Petits prix","Mercurochrome","hyg",20,380]],[["Capillaire","Ducray","derm",20,780],["Bébé change","Mustela","bebe",15,690],["Fin de stock","Divers","hyg",30,350]],[["Beauté printemps","Nuxe","derm",15,1100],["Allergies","Physiomer","otc",10,980],["Solaire précoce","Avène","sol",15,1200]]];
 const OBJ=[7600,8500,6200,7000,6600];
@@ -290,7 +296,8 @@ function alerts(m=month){const A=[];const ops=monthOps(m);
  for(const o of ops){if(!o.at)A.push({c:"warn",el:null,op:o.id,t:`« ${o.t} » n'a pas d'emplacement`,s:`Glissez-la sur ${o.k==="tg"?"une TG":"un bac"} libre du plan.`});
   else if(o.r){const r=o.r.ca/o.ca,ts=timeShare(o);
    if(r<ts*.75)A.push({c:"crit",el:o.at,t:`${elOf(o.at).l} : « ${o.t} » en retard`,s:`${pct(r)} du CA prévu à ${pct(ts)} de la durée.`});
-   else if(r>ts*1.15)A.push({c:"good",el:o.at,t:`${elOf(o.at).l} : « ${o.t} » au-dessus de l'objectif`,s:`${pct(r)} du CA prévu. Vérifiez le stock : ${o.r.implant-o.r.units} unités restantes.`})}}
+   else if(r>ts*1.15)A.push({c:"good",el:o.at,t:`${elOf(o.at).l} : « ${o.t} » au-dessus de l'objectif`,s:`${pct(r)} du CA prévu. Vérifiez le stock : ${o.r.implant-o.r.units} unités restantes.`});
+   (o.r.rupt||[]).slice(0,2).forEach(x=>A.push({c:"warn",el:o.at,t:`${elOf(o.at).l} : rupture à prévoir sur ${x.n}`,s:`Stock ${x.st}, ${x.rupt?`environ ${x.rupt} jour${x.rupt>1?"s":""} de vente`:"épuisé"} : recommande ${x.reco} unité${x.reco>1?"s":""}.`}))}}
  const fb=EL.filter(e=>e.k==="bac"&&!opAt(e.id,m));if(fb.length)A.push({c:"info",el:fb[0].id,t:fb.length>1?`${fb.length} bacs libres`:`${fb[0].l} libre`,s:`${fb.slice(0,4).map(e=>e.l).join(", ")}${fb.length>4?"…":""} sans opération ce mois-ci. Cliquez pour en programmer une.`});
  for(const e of EL.filter(e=>e.k==="tg"))if(!opAt(e.id,m))A.push({c:e.k==="tg"?"warn":"info",el:e.id,t:`${e.l} libre`,s:`Emplacement ${e.z?e.z.toLowerCase():""} sans opération ce mois-ci. Cliquez pour en programmer une.`});
  const ca=ops.filter(o=>o.at).reduce((t,o)=>t+o.ca,0);if(ca<OBJ[m]*.85)A.push({c:"info",el:null,t:`Objectif promo atteint à ${pct(ca/OBJ[m])}`,s:`${eur(ca)} prévus pour un objectif de ${eur(OBJ[m])}.`});
@@ -467,7 +474,7 @@ function fiche(e){const op=opAt(e.id);const cls=e.k==="bac"?"bac":"";
    const mxw=Math.max(...r.w,op.ca/4.4);
    h+=`<div><div class="rl"><span>CA réalisé</span><b>${eur(r.ca)} <span style="font-weight:500;color:var(--mut);font-size:13px">/ ${eur(op.ca)}</span></b></div><div class="prog" title="Trait : où l'opération devrait en être aujourd'hui"><i style="width:${Math.min(100,rr*100)}%;background:${v[0]==="crit"?"#b91c1c":"var(--g6)"}"></i><b style="left:${ts*100}%"></b></div><div class="meta" style="font-size:12px;margin-top:3px">Trait : où elle devrait en être aujourd'hui (${pct(ts)} de la durée)</div></div>
    <div class="kpis"><div class="kpi"><b>${eur(r.mg)}</b><span>Marge réalisée</span></div><div class="kpi"><b>${pct(r.units/r.implant)}</b><span>Écoulement (${r.units}/${r.implant})</span></div><div class="kpi"><b style="color:${net<0?"#b91c1c":"var(--g8)"}">${eur(net)}</b><span>Rentabilité nette</span></div></div>
-   <div><div style="font-size:13px;font-weight:600;margin-bottom:2px">CA par semaine</div><div class="weeks">${[0,1,2,3,4].map(i=>i<r.w.length?`<div><em>${eur(r.w[i])}</em><i style="height:${r.w[i]/mxw*60}px"></i></div>`:`<div><i class="fut" style="height:${op.ca/4.4/mxw*60}px" title="Semaine à venir"></i></div>`).join("")}</div><div class="wl">${["S1","S2","S3","S4","S5"].map((s,i)=>`<span>${s}${i>=r.w.length?" (à venir)":""}</span>`).join("")}</div></div>
+   ${r.w.length?"":`<!--`}<div><div style="font-size:13px;font-weight:600;margin-bottom:2px">CA par semaine</div><div class="weeks">${[0,1,2,3,4].map(i=>i<r.w.length?`<div><em>${eur(r.w[i])}</em><i style="height:${r.w[i]/mxw*60}px"></i></div>`:`<div><i class="fut" style="height:${op.ca/4.4/mxw*60}px" title="Semaine à venir"></i></div>`).join("")}</div><div class="wl">${["S1","S2","S3","S4","S5"].map((s,i)=>`<span>${s}${i>=r.w.length?" (à venir)":""}</span>`).join("")}</div></div>${r.w.length?"":`-->`}
    <div class="verdict ${v[0]}">${v[1]}</div>`}
   else h+=`<div class="kpis"><div class="kpi"><b>${(op.refs||defRefs(op)).reduce((t,r)=>t+(r.q||0),0)} u.</b><span>Commandées</span></div><div class="kpi"><b>${eur(op.mg)}</b><span>Marge prévue</span></div><div class="kpi"><b>${(op.refs||defRefs(op)).length}</b><span>Références</span></div></div><div class="verdict info">Les résultats s'afficheront ici dès le début de l'opération, à partir des ventes importées de Winpharma.</div>`;
   h+=`<div class="row2"><button class="btn" data-edit="${op.id}">✎ Modifier l'opération</button><button class="btn sec2" data-affop="${op.id}">🖨 Affiches</button><button class="btn red" data-remove="${op.id}">Retirer de ${esc(e.l)}</button></div>`}

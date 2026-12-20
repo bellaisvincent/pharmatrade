@@ -14,7 +14,7 @@ from common import header,bnav,CSS,ICON
 R=lambda f:open(HERE+f).read()
 P=R('planjson.js')
 def build(src,out,act,extra=''):
-    s=R(src).replace('__PLAN__',P).replace('__IMG_SVR__',R('img_svr.txt')).replace('__IMG_VAS__',R('img_vas.txt')).replace('__PH_RESP__',R('ph_resp.txt')).replace('__PH_PP__',R('ph_pp.txt')).replace('__PH_SAMPLE__',R('ph_sample.txt'))
+    s=R(src).replace('__PERFJS__',R('perf.js')).replace('__PLAN__',P).replace('__IMG_SVR__',R('img_svr.txt')).replace('__IMG_VAS__',R('img_vas.txt')).replace('__PH_RESP__',R('ph_resp.txt')).replace('__PH_PP__',R('ph_pp.txt')).replace('__PH_SAMPLE__',R('ph_sample.txt'))
     s=s.replace('__HEADER__',header(act)).replace('__BNAV__',bnav(act)).replace('</style>',CSS+extra+'</style>',1).replace('__LOGO__',R('logo_url.txt')).replace('</head>','<link rel="icon" href="'+R('icon_url.txt')+'">\n</head>',1)
     open(OUT+out,'w').write(s)
 build('plan2.src.html','plan.html','plan.html')
@@ -36,7 +36,7 @@ if '<i>+</i>Pharma Trade' in s:
     s=s.replace('</style>','.logo img{height:40px;width:auto;display:block;background:#fff;border-radius:9px;padding:3px 9px}\n.logo{text-decoration:none}\n@media(max-width:700px){.logo img{height:34px}}\n</style>',1)
     s=s.replace('</head>','<link rel="icon" href="__ICON__">\n</head>',1)
 open(HERE+'index.src.html','w').write(s)
-o=s.replace('__LOGO__',R('logo_url.txt')).replace('__ICON__',R('icon_url.txt'))
+o=s.replace('__PERFJS__',R('perf.js')).replace('__LOGO__',R('logo_url.txt')).replace('__ICON__',R('icon_url.txt'))
 open(OUT+'index.html','w').write(o)
 
 
@@ -44,6 +44,20 @@ open(OUT+'index.html','w').write(o)
 import re, json, shutil
 D=OUT
 R=os.path.dirname(HERE.rstrip('/'))+'/'
+GUARD=r'''<script>/* enregistrement fiable : version par document (pas d'écrasement entre deux postes), état visible si l'enregistrement échoue */
+(()=>{const PT=window.__PT__||{},V=PT.ver||{},f0=window.fetch.bind(window);let st=0,pill=null,conflict=false;
+function show(t,err,btn){if(!pill){pill=document.createElement("div");pill.className="ptsave";(document.body||document.documentElement).appendChild(pill)}pill.innerHTML="";pill.append(t);if(btn){const b=document.createElement("button");b.textContent="Recharger";b.onclick=()=>location.reload();pill.append(b)}pill.className="ptsave on"+(err?" err":"");st=err;clearTimeout(show.h);if(!err)show.h=setTimeout(()=>pill.className="ptsave",2500)}
+window.fetch=function(u,o){const m=typeof u==="string"&&/^\/api\/docs\/([a-z]+)$/.exec(u);if(!m||!o||o.method!=="PUT")return f0(u,o);const k=m[1];
+ if(conflict)return Promise.resolve(new Response("{}",{status:200}));
+ const h=new Headers(o.headers||{});if(V[k])h.set("x-pt-ver",V[k]);
+ return f0(u,{...o,headers:h}).then(async r=>{
+  if(r.status===409){conflict=true;show("Ces données ont été modifiées sur un autre poste. Recharge la page pour repartir de la dernière version : tes modifications ici ne sont plus enregistrées.",1,1);return new Response("{}",{status:200})}
+  if(r.status===401){show("Session expirée : reconnecte-toi pour enregistrer tes modifications.",1,1);return r}
+  if(r.ok){try{const j=await r.clone().json();if(j.ver)V[k]=j.ver}catch(e){}if(st)show("Modifications enregistrées ✓",0);return r}
+  if(r.status!==403)show("Enregistrement impossible pour le moment, nouvel essai automatique…",1);return r},e=>{show("Hors connexion : tes modifications seront enregistrées au retour du réseau. Ne ferme pas la page.",1);throw e})};
+addEventListener("beforeunload",e=>{if(st&&!conflict){e.preventDefault();e.returnValue=""}})})();</script>
+<style>.ptsave{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:200;background:#14532d;color:#fff;font:600 13px system-ui,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px #0003;max-width:min(560px,92vw);display:flex;gap:10px;align-items:center;transition:.2s}.ptsave.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.ptsave.err{background:#991b1b}.ptsave button{background:#fff;color:#111;border:0;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;white-space:nowrap}@media print{.ptsave{display:none!important}}</style>
+'''
 ROUTES={'index':'/','planning':'/plan-promo','planogramme':'/planogramme','plan':'/plan','affiche':'/affiches','labos':'/labos'}
 TITLES={'index':'Tableau de bord','plan':'Plan POS','planning':'Plan promo','planogramme':'Planogramme','affiche':'Affiche promo','labos':'Accords labos'}
 def tr(name):
@@ -59,7 +73,7 @@ def tr(name):
     assert s.count(a)==1,(name,s.count(a))
     s=s.replace(a,'<div class="ph">__PT_PH__</div>')
     assert s.count('</head>')==1
-    s=s.replace('</head>','<script>window.__PT__=__PT_JSON__;</script>\n<style>.ph{display:flex;align-items:center;gap:10px}.ph a{color:#fff;opacity:.85;text-decoration:none;font-size:12.5px}.ph a:hover{opacity:1;text-decoration:underline}.ph select{background:transparent;color:#fff;border:0;font:inherit;cursor:pointer}.ph select option{color:#111}</style>\n</head>',1)
+    s=s.replace('</head>','<script>window.__PT__=__PT_JSON__;</script>\n'+GUARD+'<style>.ph{display:flex;align-items:center;gap:10px}.ph a{color:#fff;opacity:.85;text-decoration:none;font-size:12.5px}.ph a:hover{opacity:1;text-decoration:underline}.ph{white-space:nowrap;min-width:0}.ph select{background:transparent;color:#fff;border:0;font:inherit;cursor:pointer;max-width:200px;text-overflow:ellipsis}.ph select option{color:#111}</style>\n</head>',1)
     assert 'Aperçu' not in s.split('<script>',1)[0] or name=='index', name
     s=s.replace('Aperçu de la refonte visuelle de Pharma Trade','Pharma Trade')
     # mode rayon (téléphone) : bouton flottant

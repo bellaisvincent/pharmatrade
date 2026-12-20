@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { pharmacyId } from "@/lib/session";
-import { readTable, guessMapping, FIELDS, type FieldKey } from "@/lib/import/parse";
+import { readTable, guessMapping, monthColumns, FIELDS, type FieldKey } from "@/lib/import/parse";
+import { rememberedMapping, rememberMapping } from "@/lib/import/memory";
 import { runImport } from "@/lib/import/run";
 
 export const runtime = "nodejs";
@@ -20,15 +21,29 @@ export async function POST(req: Request) {
   const headers = rows[0];
   const data = rows.slice(1);
 
+  const pid = await pharmacyId();
+  const months = monthColumns(headers);
   if (fd.get("mode") !== "import") {
-    return NextResponse.json({ headers, sample: data.slice(0, 8), total: data.length, mapping: guessMapping(headers), fields: FIELDS });
+    const saved = await rememberedMapping(pid, headers);
+    return NextResponse.json({
+      headers,
+      sample: data.slice(0, 8),
+      total: data.length,
+      mapping: saved ?? guessMapping(headers),
+      remembered: !!saved,
+      months: months.map((m) => ({ i: m.i, h: headers[m.i], month: m.month.slice(0, 7) })),
+      fields: FIELDS,
+    });
   }
 
-  const mapping = JSON.parse(String(fd.get("mapping") || "{}")) as Partial<Record<FieldKey, number>>;
-  if (mapping.name === undefined && mapping.ean === undefined) return NextResponse.json({ error: "Associez au moins la désignation ou l'EAN." }, { status: 400 });
+  const raw = JSON.parse(String(fd.get("mapping") || "{}")) as Record<string, number>;
+  const mapping: Partial<Record<FieldKey, number>> = {};
+  for (const [k, v] of Object.entries(raw)) if (k in FIELDS && Number.isInteger(v) && v >= 0) mapping[k as FieldKey] = v;
+  if (mapping.name === undefined && mapping.ean === undefined && mapping.reference === undefined)
+    return NextResponse.json({ error: "Associe au moins la désignation, le code CIP/EAN ou la référence." }, { status: 400 });
   const defaultMonth = String(fd.get("month") || new Date().toISOString().slice(0, 7)) + "-01";
-  const pid = await pharmacyId();
-  const stats = await runImport(pid, data, mapping, file.name, defaultMonth);
+  const stats = await runImport(pid, data, mapping, file.name, defaultMonth, mapping.qty_sold === undefined ? months : []);
+  await rememberMapping(pid, headers, mapping);
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true, stats });
 }

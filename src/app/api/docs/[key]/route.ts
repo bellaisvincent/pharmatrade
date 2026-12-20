@@ -15,6 +15,7 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ key: string
   } catch {
     return Response.json({ error: "JSON invalide." }, { status: 400 });
   }
-  await saveDoc(await pharmacyId(), key, body);
-  return Response.json({ ok: true });
+  const r = await saveDoc(await pharmacyId(), key, body, req.headers.get("x-pt-ver"));
+  if ("conflict" in r) return Response.json({ error: "Modifié sur un autre poste." }, { status: 409 });
+  return Response.json({ ok: true, ver: r.ver });
 }

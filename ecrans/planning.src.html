@@ -223,6 +223,23 @@ nav a.off{opacity:.45;cursor:default}
  @page{size:A4;margin:12mm}
 }
 .dupr{margin-top:8px}.dupr .btn{flex:1}.tplpick{background:#f5f3ff;border:1px dashed #a78bfa;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+
+.pfs{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:7px 9px;border-radius:9px;font-size:12px;background:#f0fdf4;color:#14532d}.pfs.mid{background:#fffbeb;color:#92400e}.pfs.bad{background:#fef2f2;color:#991b1b}.pft2{display:flex;justify-content:space-between;gap:6px}
+.pfb{position:relative;height:7px;border-radius:9px;background:#0001;min-width:50px}.pfb i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:currentColor;opacity:.75}.pfb b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#111;border-radius:2px}.pfb.pfbig{height:10px;margin:10px 0 4px}
+.cmdok{margin-top:6px;font-size:12px;color:#166534;font-weight:600}
+.pfd{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}.pfd.mid{background:#fffbeb;border-color:#fde68a;color:#92400e}.pfd.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.pfh{display:flex;justify-content:space-between;align-items:center;gap:8px}.pfh b{font-size:14px;color:#111}.vd{font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid currentColor}
+.pfk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pfk div{background:#fff;border-radius:9px;padding:7px 9px;font-size:11.5px;color:#4b5563}.pfk b{display:block;font-size:17px;color:#111}
+.pfl{margin:10px 0 4px;padding-left:18px;font-size:12.5px;color:#1f2937}.pfl li{margin:3px 0}.pfl li.warn{color:#991b1b}.pfl li.good{color:#166534}
+.pfd details{font-size:12px;color:#374151;margin-top:4px}.pfd summary{cursor:pointer;font-weight:600}.pft{width:100%;border-collapse:collapse;margin-top:6px;background:#fff;border-radius:8px}.pft th,.pft td{padding:4px 6px;text-align:right;border-bottom:1px solid #eee}.pft th:first-child,.pft td:first-child{text-align:left}.pft td.w{color:#b91c1c;font-weight:700}
+.pfd small{display:block;margin-top:6px;font-size:11px;opacity:.8}
+.bdcw{position:fixed;inset:0;background:#0006;z-index:80;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}.bdcw.open{display:flex}
+.bdcp{background:#fff;border-radius:16px;width:min(860px,100%);padding:16px 18px;box-shadow:0 20px 50px #0004}
+.bdch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.bdch b{font-size:17px}.bdch small{display:block;color:#6b7280;font-size:12.5px}.bdch button{border:0;background:#f3f4f6;width:34px;height:34px;border-radius:10px;font-size:20px;cursor:pointer}
+.bdcdoc h1{display:none;font-size:20px;margin:6px 0 2px}.bdmeta{font-size:12.5px;color:#4b5563;margin-bottom:6px}.bdcdoc h2{font-size:13.5px;margin:14px 0 4px;color:#14532d}
+.bdt{width:100%;border-collapse:collapse;font-size:13px}.bdt th{background:#f3f4f6;text-align:left;padding:6px 8px;font-size:11.5px;color:#4b5563}.bdt td{padding:5px 8px;border-bottom:1px solid #eee}.bdt td.cd{font-family:ui-monospace,monospace;font-size:12px}.bdt input{width:70px;padding:5px 7px;border:1px solid #d1d5db;border-radius:7px;font:inherit;text-align:right}.bdt .pq{display:none}
+.bdtot{margin-top:10px;font-size:13.5px}@media(max-width:600px){.bdt th:first-child,.bdt td.cd{display:none}.bdt input{width:58px}.bdt th,.bdt td{padding:5px 4px}}.bdhint{font-size:12px;color:#6b7280}
+@media print{body.pbdc>*:not(#bdc){display:none!important}body.pbdc #bdc{position:static;display:block;background:none;padding:0}body.pbdc .bdcp{box-shadow:none;width:auto;padding:0}body.pbdc .bdch,body.pbdc .bdhint,body.pbdc #bdc .row2{display:none!important}body.pbdc .bdt input{display:none}body.pbdc .bdt .pq{display:inline}body.pbdc .bdcdoc h1{display:block}}
 </style></head><body>
 __HEADER__
 <div class="bar">
@@ -355,6 +372,24 @@ let PTOTHER=[];
 if(PT&&Array.isArray(PTD.ops)){OPS=[];PTD.ops.forEach(c=>{if(c.y!==YEAR||!SLOTS.some(x=>x.id===c.s)||OPS.some(o=>o.m===c.m&&o.s===c.s)){PTOTHER.push(c);return}const {y,...r}=c;OPS.push({...r,id:c.m+"-"+c.s})})}
 else OPS=OPS.filter(o=>SLOTS.some(x=>x.id===o.s));
 OPS.forEach(enrich);
+__PERFJS__
+// ===== résultats des opérations : réels (ventes importées) dans l'appli, simulés dans l'aperçu =====
+const DAYP=PT?new Date():new Date(YEAR,0,20); // aperçu : on est le 20 janvier
+function demoPerf(o){const ph=ptPhase({y:YEAR,m:o.m,ds:o.ds,de:o.de},DAYP);if(ph==="avant")return null;const h=[...o.t].reduce((a,c)=>a+c.charCodeAt(0),0);const f=[.55,.8,1.05,.62,.95][h%5];
+ const dur=o.de-o.ds+1,el=ph==="fin"?dur:Math.max(1,DAYP.getDate()-o.ds+1),tf=el/dur;const refs={};let ca=0,q=0,base=0;
+ (o.refs||[]).forEach((r,i)=>{if(!r.c)return;const k=.8+((h+i*37)%9)/20;const v=Math.round((r.q||0)*f*k*tf);const st=Math.max(0,(r.q||0)-v+((h+i)%3===0?0:4));const hab=Math.round((r.q||12)/(4+i%3)*10)/10;refs[r.c]=[v,st,hab,+((r.op||10)/1.2*.62).toFixed(2)];ca+=v*(r.np??r.op??0)/1.2;q+=v;base+=hab});
+ return{ca:Math.round(ca),mg:Math.round(ca*((MRG[o.u]||.38)-(o.d||0)/200)),q,base,refs}}
+function perfRaw(o){if(o.isNew)return null;return PT?((PT.perf&&PT.perf.ops)||{})[YEAR+"-"+o.m+"-"+o.s]||null:(o.m===NOW?demoPerf(o):null)}
+function perfOf(o){const P=perfRaw(o);return P?ptAna({...o,y:YEAR},P,DAYP):null}
+function stockOf(c){if(PT){const x=PT.perf&&PT.perf.stock&&PT.perf.stock[c];return x?{st:x[0],pa:x[1]}:null}const h=[...String(c)].reduce((a,ch)=>a+ch.charCodeAt(0),0);return{st:h%4===0?0:h%17,pa:null}}
+function perfStrip(o){const a=perfOf(o);if(!a)return"";return`<div class="pfs ${a.verdict[0]}" title="${a.ph==="fin"?"Bilan de l'opération":"Suivi d'écoulement"}"><div class="pft2"><b>${a.ph==="fin"?"Bilan : ":""}${a.verdict[1]}</b><span>${a.e!=null?ptPct(a.e)+" écoulé":a.rCA!=null?ptPct(a.rCA)+" du CA":""}</span></div>${a.ph==="cours"?`<div class="pfb" title="Barre : part vendue · trait : part de la durée écoulée"><i style="width:${Math.min(100,(a.e||0)*100)}%"></i><b style="left:${a.tf*100}%"></b></div>`:""}</div>`}
+function perfPanel(o){const a=perfOf(o);if(!a)return"";const A=ptAdv(a,o);
+ return`<div class="pfd ${a.verdict[0]}"><div class="pfh"><b>${a.ph==="fin"?"Bilan de l'opération":"Suivi d'écoulement"}</b><span class="vd">${a.verdict[1]}</span></div>
+ <div class="pfk"><div><b>${a.rCA!=null?ptPct(a.rCA):"—"}</b>du CA prévu</div><div><b>${a.e!=null?ptPct(a.e):"—"}</b>écoulé (${a.V} / ${a.Q})</div><div><b>${a.up!=null?"×"+a.up.toFixed(1).replace(".",","):"—"}</b>vs période habituelle</div></div>
+ ${a.ph==="cours"?`<div class="pfb pfbig" title="Barre : part vendue · trait : part de la durée écoulée"><i style="width:${Math.min(100,(a.e||0)*100)}%"></i><b style="left:${a.tf*100}%"></b></div>`:""}
+ <ul class="pfl">${A.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join("")}</ul>
+ <details><summary>Détail par référence</summary><table class="pft"><tr><th>Référence</th><th>Cdé</th><th>Vendu</th><th>Stock</th></tr>${a.R.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.q}</td><td>${r.v}</td><td${r.rupt!=null?' class="w" title="Rupture probable avant la fin"':""}>${r.st}</td></tr>`).join("")}</table></details>
+ <small>${PT?(PT.perf&&PT.perf.last?`D'après les ventes importées (dernier import le ${PT.perf.last.split("-").reverse().join("/")}).`:""):`Aperçu : résultats simulés au 20 ${MONTHS[NOW].toLowerCase()}.`}</small></div>`}
 ptWatch("ops",()=>PTOTHER.concat(OPS.filter(o=>!o.isNew).map(o=>{const {id,isNew,...c}=o;const sl=SLOTS.find(x=>x.id===o.s);return{...c,y:YEAR,k:sl?sl.k:c.k}})));
 const SUGG={0:[["Sommeil & stress","Arkopharma, Euphytose","nat",15,820,340]],1:[["Vitamines","Berocca, Supradyn","micro",15,940,390],["Bébé ORL","Physiomer","bebe",15,640,260],["Petits prix","Mercurochrome","hyg",20,380,110]],2:[["Capillaire","Ducray","derm",20,780,330],["Bébé change","Mustela","bebe",15,690,280],["Fin de stock","Divers","hyg",30,350,80]],3:[["Beauté printemps","Nuxe","derm",15,1100,460],["Allergies","Physiomer","otc",10,980,330],["Bébé solaire","Mustela","bebe",15,820,340]],4:[["Minceur été","XLS Medical","micro",20,1300,520],["Voyage","Mercalm","otc",10,760,260],["Hygiène été","Klorane","hyg",15,640,240]],5:[["Jambes légères","Juvamine","micro",15,820,340],["Piqûres","Apaisyl","otc",10,640,220]],6:[["Solaire","La Roche-Posay","sol",15,2300,960],["Bébé été","Mustela","bebe",15,700,290]],7:[["Rentrée","Pileje","micro",15,900,380],["Poux","Pouxit","otc",10,820,290],["Capillaire","Ducray","derm",15,760,320]],8:[["Peaux sèches","Avène","derm",15,1500,630],["Petits prix","Mercurochrome","hyg",20,400,120]],9:[["ORL","Puressentiel","nat",15,960,400],["Bébé hiver","Mustela","bebe",15,760,310]],10:[["Immunité","Pileje","micro",15,1100,460],["Peaux sèches","La Roche-Posay","derm",15,1900,800]],11:[["Immunité","Arkopharma","nat",20,1080,450],["Bébé coffrets","Mustela","bebe",0,980,400]]};
 const OBJ=[8500,9000,7000,6600,6800,7400,5400,4200,6500,7000,8200,9800];
@@ -390,7 +425,7 @@ function bigCard(sl,o){const hd=`<div class="hd ${sl.k}"><span>${sl.l}</span><sp
  return`<div class="big${filt&&filt!==o.u?" dim":""}" data-open="${o.id}" style="--c:${U[o.u][1]};cursor:pointer" title="Cliquer pour modifier">${hd}<div class="bd"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="mk ${o.mk==="mea"?"mea":o.mk==="cad"?"cad":""}">${esc(mkLab(o))}</span><span class="plv" style="color:${PLVC[o.plv]}" title="État de la PLV">PLV ${PLV[o.plv].toLowerCase()}</span></div>
  <div class="t">${esc(o.t)}</div><div class="s">${esc(o.b)} · ${esc(U[o.u][0])}</div><div class="dates">Du ${o.ds} au ${o.de} ${MONTHS[o.m].toLowerCase()}${o.de-o.ds+1<DIM(o.m)?` (${o.de-o.ds+1} jours)`:""}</div>
  <ul class="refs">${o.refs.slice(0,3).map(r=>priceLine(o,r)).join("")}${o.refs.length>3?`<li><span class="dates">+ ${o.refs.length-3} autres</span></li>`:""}</ul>
- <div class="mets"><div><b>${o.refs.reduce((t,r)=>t+(r.q||0),0)}</b>Unités cdées</div><div><b>${eur(o.mg)}</b>Marge</div><div><b>${o.coop?eur(o.coop):"—"}</b>Particip. labo</div></div></div></div>`}
+ <div class="mets"><div><b>${o.refs.reduce((t,r)=>t+(r.q||0),0)}</b>Unités cdées</div><div><b>${eur(o.mg)}</b>Marge</div><div><b>${o.coop?eur(o.coop):"—"}</b>Particip. labo</div></div>${perfStrip(o)}${o.cmd?`<div class="cmdok">📦 Commandé le ${esc(o.cmd)}</div>`:""}</div></div>`}
 function renderMonth(){
  const m=cur,ops=OPS.filter(o=>o.m===m);$("sub").textContent=MONTHS[m]+" "+YEAR;
  $("mchips").innerHTML=MONTHS.map((n,i)=>{const r=sum(i,"ca")/OBJ[i];const c=OPS.filter(o=>o.m===i).length;return`<button class="${i===m?"on":""}" data-mi="${i}"><b>${["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."][i]}</b><span>${c} offre${c>1?"s":""}</span><div class="gauge${r<.75?" low":""}"><i style="width:${Math.min(100,r*100)}%"></i></div></button>`}).join("");
@@ -483,7 +518,7 @@ $("monthv").addEventListener("click",e=>{const nb=e.target.closest("[data-new]")
 let dOp=null,dRX=null;
 function openDrawer(o,isNew){dOp=o;const sl=SLOTS.find(x=>x.id===o.s);const N=DIM(o.m);const iso=d=>`${YEAR}-${String(o.m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
  $("dh").className="dh"+(sl.k==="bac"?" bac":sl.k==="autre"?" autre":"");$("dh").innerHTML=`<div><b>${isNew?"Nouvelle promotion":"Modifier la promotion"}</b><small>${esc(sl.l)} · ${MONTHS[o.m]} ${YEAR}</small></div><button type="button" data-x aria-label="Fermer">×</button>`;
- $("df").innerHTML=`<label>Thème<input name="t" required value="${esc(o.t)}"></label><label>Marques<input name="b" value="${esc(o.b)}"></label>
+ $("df").innerHTML=`${isNew?"":perfPanel(o)}<label>Thème<input name="t" required value="${esc(o.t)}"></label><label>Marques<input name="b" value="${esc(o.b)}"></label>
  <div class="g2"><label>Mécanique<select name="mk">${Object.entries(MKL).map(([k,n])=>`<option value="${k}"${k===o.mk?" selected":""}>${n}</option>`).join("")}</select></label><label>État de la PLV<select name="plv">${PLV.map((n,i)=>`<option value="${i}"${i===o.plv?" selected":""}>${n}</option>`).join("")}</select></label></div>
  <div class="g2"><label>Univers<select name="u">${Object.entries(U).map(([k,[n]])=>`<option value="${k}"${k===o.u?" selected":""}>${esc(n)}</option>`).join("")}</select></label><label>Remise (%)<input name="d" type="number" min="0" max="70" value="${o.d}"></label></div>
  <div class="rx" id="drx"></div>
@@ -491,7 +526,7 @@ function openDrawer(o,isNew){dOp=o;const sl=SLOTS.find(x=>x.id===o.s);const N=DI
  <div class="g2"><label>Emplacement<select name="s">${SLOTS.filter(x=>x.k===sl.k).map(x=>`<option value="${x.id}"${x.id===o.s?" selected":""}>${x.l} · ${x.z}${x.id!==o.s&&at(o.m,x.id)?" (occupé)":""}</option>`).join("")}</select></label><label>Mois<select name="m">${MONTHS.map((n,i)=>`<option value="${i}"${i===o.m?" selected":""}>${n}</option>`).join("")}</select></label></div>
  <input type="hidden" name="ca" value="${o.ca}"><label>Participation labo (€)<input name="coop" type="number" min="0" step="any" value="${o.coop}"></label>
  <div class="est" id="dest"></div>
- <div class="row2"><button class="btn" type="submit">Enregistrer</button><button class="btn ghostb" type="button" data-aff>🖨 Créer les affiches</button><button class="btn red" type="button" data-del>${isNew?"Annuler":"Supprimer la promotion"}</button></div>
+ <div class="row2"><button class="btn" type="submit">Enregistrer</button><button class="btn ghostb" type="button" data-aff>🖨 Créer les affiches</button><button class="btn ghostb" type="button" data-bdc>📦 Bon de commande</button><button class="btn red" type="button" data-del>${isNew?"Annuler":"Supprimer la promotion"}</button></div>
  ${isNew?"":`<div class="row2 dupr"><button class="btn ghostb" type="button" data-dup>⧉ Reconduire le mois suivant</button><button class="btn ghostb" type="button" data-tplsave>☆ Enregistrer comme modèle</button></div>`}`;
  if(isNew){const L=TPL.filter(t=>!t.k||t.k===sl.k);if(L.length){const w=document.createElement("label");w.className="tplpick";w.innerHTML=`Partir d'un modèle<select data-tplpick><option value="">Choisir un modèle…</option>${L.map(t=>`<option value="${TPL.indexOf(t)}">${esc(t.n)}${t.b?" · "+esc(t.b):""}</option>`).join("")}</select>`;$("df").prepend(w)}}
  dRX=RefsEditor($("drx"),o.refs,{d:o.d,mk:o.mk,onChange:t=>{const f=$("df");if(f&&f.ca&&t.q){f.ca.value=Math.round(t.ttc/1.2);dEst()}}});dEst();$("drawer").classList.add("open");$("scrim").classList.add("open");setTimeout(()=>$("df").t.focus(),50)}
@@ -503,7 +538,7 @@ function freeSlot(m,k,pref){if(pref&&!at(m,pref))return pref;const x=SLOTS.find(
 const MRG={derm:.42,hyg:.36,bebe:.38,nat:.45,micro:.46,otc:.33,sol:.41};
 function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("open");if(dOp&&dOp.isNew)OPS=OPS.filter(o=>o!==dOp);dOp=null;render()}
 $("scrim").addEventListener("click",closeDrawer);addEventListener("keydown",e=>{if(e.key==="Escape"&&dOp)closeDrawer()});
-$("drawer").addEventListener("click",e=>{if(e.target.closest("[data-aff]")){const f=$("df"),sl=SLOTS.find(x=>x.id===f.s.value);const day=v=>+v.slice(8,10)||1;const mo=MONTHS[+f.m.value].toLowerCase();const R=dRX.get();if(!R.length){toast("Ajoute d'abord des références à l'opération.");return}location.href=affLink({t:f.t.value,b:f.b.value,mk:f.mk.value,refs:R,s:sl.l,per:`du ${day(f.ds.value)===1?"1er":day(f.ds.value)} au ${day(f.de.value)} ${mo} ${YEAR}`,fmt:sl.k==="tg"?"A4":"A5"});return}
+$("drawer").addEventListener("click",e=>{if(e.target.closest("[data-bdc]")){openBdc();return}if(e.target.closest("[data-aff]")){const f=$("df"),sl=SLOTS.find(x=>x.id===f.s.value);const day=v=>+v.slice(8,10)||1;const mo=MONTHS[+f.m.value].toLowerCase();const R=dRX.get();if(!R.length){toast("Ajoute d'abord des références à l'opération.");return}location.href=affLink({t:f.t.value,b:f.b.value,mk:f.mk.value,refs:R,s:sl.l,per:`du ${day(f.ds.value)===1?"1er":day(f.ds.value)} au ${day(f.de.value)} ${mo} ${YEAR}`,fmt:sl.k==="tg"?"A4":"A5"});return}
  if(e.target.closest("[data-dup]")){const o=dOp;if(o.m>=11){toast("Décembre : passe à l'année suivante pour reconduire.");return}const k=(SLOTS.find(x=>x.id===o.s)||{}).k;const s2=freeSlot(o.m+1,k,o.s);if(!s2){toast(`Aucun emplacement ${k==="tg"?"TG":k==="bac"?"bac":""} libre en ${MONTHS[o.m+1].toLowerCase()}.`);return}
   const N=DIM(o.m+1);const c=enrich({...JSON.parse(JSON.stringify(o)),m:o.m+1,s:s2,id:(o.m+1)+"-"+s2,ds:Math.min(o.ds,N),de:o.ds===1&&o.de===DIM(o.m)?N:Math.min(o.de,N),plv:0,r:undefined});delete c.r;OPS.push(c);closeDrawer();toast(`« ${o.t} » reconduite en ${MONTHS[o.m+1].toLowerCase()} sur ${SLOTS.find(x=>x.id===s2).l}.`);return}
  if(e.target.closest("[data-tplsave]")){const t=tplOf(dOp);const i=TPL.findIndex(x=>x.n===t.n&&x.k===t.k);if(i>=0)TPL[i]=t;else TPL.push(t);toast(i>=0?`Modèle « ${t.n} » mis à jour.`:`Modèle « ${t.n} » enregistré : tu le retrouves en créant une promotion.`);return}
@@ -516,6 +551,35 @@ $("df").addEventListener("submit",e=>{e.preventDefault();const f=$("df"),o=dOp;c
  const N=DIM(m);let ds=Math.min(N,day(f.ds.value)),de=Math.min(N,day(f.de.value));if(de<ds)[ds,de]=[de,ds];
  o.refs=dRX.get();Object.assign(o,{mk:f.mk.value,plv:+f.plv.value,coop:+f.coop.value||0,t:f.t.value.trim()||o.t,b:f.b.value.trim(),u:f.u.value,d:+f.d.value||0,ds,de,m,s,ca:+f.ca.value||0,id:m+"-"+s});o.mg=Math.round(o.ca*(MRG[o.u]-o.d/200));delete o.isNew;
  toast(`« ${o.t} » enregistrée : ${SLOTS.find(x=>x.id===s).l}, du ${ds} au ${de} ${MONTHS[m].toLowerCase()}`+(other?`. « ${other.t} » a pris son ancienne place.`:"."));dOp=null;$("drawer").classList.remove("open");$("scrim").classList.remove("open");if(view==="month")cur=m;render()});
+
+// ===== bon de commande d'une opération (regroupé par marque, exportable pour Winpharma) =====
+const BDC=document.createElement("div");BDC.id="bdc";BDC.className="bdcw";BDC.setAttribute("role","dialog");BDC.setAttribute("aria-label","Bon de commande");document.body.appendChild(BDC);
+let bdc=null;
+function openBdc(){const f=$("df"),o=dOp;const R=dRX.get().filter(r=>r.c||r.n);if(!R.length){toast("Ajoute d'abord des références à l'opération.");return}
+ const sl=SLOTS.find(x=>x.id===f.s.value)||SLOTS[0];
+ bdc={o,t:f.t.value||o.t,sl:sl.l,m:+f.m.value,ds:+f.ds.value.slice(8,10)||1,L:R.map(r=>{const k=r.c?RCAT.find(x=>x.c===r.c):null;const s=r.c?stockOf(r.c):null;const st=s?s.st:null,q=r.q||0;
+  return{c:r.c||"",n:r.n||(k&&k.n)||"",b:(k&&k.b)||(r.n||"Divers").split(" ")[0],q,st,pa:s&&s.pa,cmd:Math.max(0,q-(st>0?st:0))}})};
+ drawBdc();BDC.classList.add("open");BDC.querySelector("[data-bq]")?.focus()}
+const bdLiv=()=>new Date(YEAR,bdc.m,Math.max(1,bdc.ds-2)).toLocaleDateString("fr-FR");
+function bdTot(){const t=bdc.L.reduce((a,l)=>a+l.cmd,0),v=bdc.L.reduce((a,l)=>a+(l.pa?l.pa*l.cmd:0),0);return`<b>${t} unité${t>1?"s":""}</b> à commander sur ${bdc.L.filter(l=>l.cmd).length} référence${bdc.L.filter(l=>l.cmd).length>1?"s":""}${v?` · ${eur(v)} HT au prix d'achat`:""}`}
+function drawBdc(){const b=bdc,G={},pa=b.L.some(l=>l.pa);b.L.forEach((l,i)=>{(G[l.b]=G[l.b]||[]).push(i)});
+ BDC.innerHTML=`<div class="bdcp"><div class="bdch"><div><b>Bon de commande</b><small>${esc(b.t)} · ${esc(b.sl)} · ${MONTHS[b.m]} ${YEAR}</small></div><button type="button" data-bx aria-label="Fermer">×</button></div>
+ <div class="bdcdoc"><h1>Bon de commande</h1><div class="bdmeta">${esc(PHN)} · Opération « ${esc(b.t)} » (${esc(b.sl)}, ${MONTHS[b.m].toLowerCase()} ${YEAR}) · livraison souhaitée avant le ${bdLiv()}</div>
+ ${Object.entries(G).map(([br,ix])=>`<h2>${esc(br)}</h2><table class="bdt"><thead><tr><th>Code CIP / EAN</th><th>Désignation</th><th>Prévu</th><th>Stock</th><th>À commander</th>${pa?"<th>PA HT</th>":""}</tr></thead><tbody>${ix.map(i=>{const l=b.L[i];return`<tr><td class="cd">${esc(l.c)}</td><td>${esc(l.n)}</td><td>${l.q}</td><td>${l.st==null?"—":l.st}</td><td><input data-bq="${i}" value="${l.cmd}" inputmode="numeric" aria-label="Quantité à commander : ${esc(l.n)}"><span class="pq">${l.cmd}</span></td>${pa?`<td>${l.pa?l.pa.toFixed(2).replace(".",",")+" €":"—"}</td>`:""}</tr>`}).join("")}</tbody></table>`).join("")}
+ <div class="bdtot">${bdTot()}</div></div>
+ <p class="bdhint">« À commander » = quantité prévue moins le stock actuel${PT&&!(PT.perf&&PT.perf.last)?" (stock inconnu tant que le catalogue n'est pas importé)":""}. Tu peux corriger chaque quantité.</p>
+ <div class="row2"><button class="btn" type="button" data-bcsv>⬇ Fichier CSV (Winpharma)</button><button class="btn ghostb" type="button" data-bprint>🖨 Imprimer</button><button class="btn ghostb" type="button" data-bcopy>Copier</button><button class="btn ghostb" type="button" data-bdone>✓ Marquer commandé</button></div></div>`}
+BDC.addEventListener("input",e=>{const i=e.target.dataset.bq;if(i==null)return;const l=bdc.L[+i];l.cmd=Math.max(0,parseInt(e.target.value)||0);e.target.nextElementSibling.textContent=l.cmd;BDC.querySelector(".bdtot").innerHTML=bdTot()});
+BDC.addEventListener("focusin",e=>{if(e.target.dataset.bq!=null)setTimeout(()=>e.target.select(),0)});
+function closeBdc(){BDC.classList.remove("open");bdc=null}
+BDC.addEventListener("click",e=>{if(e.target===BDC||e.target.closest("[data-bx]")){closeBdc();return}
+ const L=()=>bdc.L.filter(l=>l.cmd>0);
+ if(e.target.closest("[data-bcsv]")){if(!L().length){toast("Aucune quantité à commander.");return}const csv="\ufeffCode;Designation;Quantite\r\n"+L().map(l=>[l.c,'"'+l.n.replace(/"/g,'""')+'"',l.cmd].join(";")).join("\r\n");
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="commande-"+rNorm(bdc.t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".csv";document.body.appendChild(a);a.click();a.remove();toast("Fichier téléchargé : importe-le dans Winpharma ou envoie-le au labo.")}catch(x){toast("Téléchargement indisponible ici.")}return}
+ if(e.target.closest("[data-bprint]")){document.body.classList.add("pbdc");try{window.print()}catch(x){toast("Impression indisponible ici : réessaie depuis ton navigateur.")}setTimeout(()=>document.body.classList.remove("pbdc"),500);return}
+ if(e.target.closest("[data-bcopy]")){const t=`Commande ${bdc.t} (${PHN}), livraison avant le ${bdLiv()}\n`+L().map(l=>`${l.c}\t${l.n}\t${l.cmd}`).join("\n");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Bon de commande copié : colle-le dans un e-mail au labo."),()=>toast("Copie impossible ici."));return}
+ if(e.target.closest("[data-bdone]")){bdc.o.cmd=new Date().toLocaleDateString("fr-FR");toast(`« ${bdc.t} » marquée commandée le ${bdc.o.cmd}.`);closeBdc();if(!bdc)render()}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&BDC.classList.contains("open")){e.stopImmediatePropagation();closeBdc()}},true);
 // ---- calendrier : déplacer / étirer les barres ----
 let cd=null;
 $("cal").addEventListener("pointerdown",e=>{const b=e.target.closest(".bar2");const lane=e.target.closest(".lane");if(!lane)return;
