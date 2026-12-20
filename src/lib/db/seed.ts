@@ -267,24 +267,45 @@ async function seedPharmacy(tx: Db, pid: number, scale: number, seed: number, us
   const tgIds: number[] = [];
   let tg5 = 0, bac1 = 0, bac2 = 0;
   if (useRealPlan) {
-    // Plan réel de la pharmacie (relevé DXF) ; mobilier placé provisoirement, à ajuster dans l'éditeur.
+    // Plan réel de la pharmacie (relevé DXF) ; mobilier repris de la capture du plan corrigé par Vincent.
     await tx.query("insert into floor_plans(pharmacy_id,width_cm,height_cm,outline,bg_lines) values ($1,$2,$3,$4::text::jsonb,$5::text::jsonb)", [
       pid, realPlan.width_cm, realPlan.height_cm, JSON.stringify(realPlan.outline), JSON.stringify(realPlan.bg_lines),
     ]);
     await tx.query("update pharmacies set sales_area_m2=88.61 where id=$1", [pid]);
-    await el("lineaire_mural", "Dermatologie", 25, 190, 55, 250, "Dermatologie");
-    await el("lineaire_mural", "Hygiène Corps & Cheveux", 455, 195, 55, 290, "Hygiène corps & cheveux");
-    await el("lineaire_mural", "Bébé / Maman", 140, 12, 180, 50, "Bébé / Maman");
-    await el("lineaire_mural", "Santé naturelle", 325, 12, 180, 50, "Santé naturelle");
-    await el("comptoir", "Ordonnances / Conseil", 1060, 950, 240, 80, "Conseil OTC");
-    const G: [number, number, number, string][] = [[245, 170, 220, "Santé naturelle"], [380, 800, 220, "Dermatologie"], [600, 760, 220, "Bébé / Maman"], [790, 700, 200, "Micronutrition"]];
-    for (const [i, [x, y, h, u]] of G.entries()) {
-      await el("gondole", `Gondole ${i + 1}`, x, y, 90, h, u);
-      tgIds.push(await el("tg", `TG ${i + 1}`, x - 5, y + h + 5, 100, 85, u, { shelves: 4 }));
-    }
-    tg5 = await el("tg", "TG 5", 1110, 1040, 120, 60, "Conseil OTC", { shelves: 3 });
-    bac1 = await el("bac", "Bac 1", 720, 1100, 110, 75);
-    bac2 = await el("bac", "Bac 2", 200, 620, 110, 75);
+    // Mobilier relevé sur le plan de Vincent (capture du 20/12/2026) : linéaires, comptoirs, 2 TG, 11 bacs.
+    await el("lineaire_mural", "Bébé / Maman", 123, -34, 400, 44, "Bébé / Maman");
+    await el("lineaire_mural", "Couches", 523, 5, 61, 123, "Bébé / Maman");
+    await el("lineaire_mural", "Hygiène dentaire", 517, 187, 52, 286, "Bucco-dentaire");
+    await el("lineaire_mural", "Dermato", 517, 482, 284, 45, "Dermatologie");
+    await el("lineaire_mural", "Santé naturelle", 828, 494, 247, 47, "Santé naturelle", { rotation: 39 });
+    await el("lineaire_mural", "Vitamines", 939, 824, 144, 47, "Micronutrition", { rotation: -74 });
+    await el("lineaire_mural", "Petits prix", 888, 960, 138, 42, "Hygiène corps & cheveux", { rotation: -69 });
+    await el("lineaire_mural", "Déodorants", -19, 305, 33, 134, "Hygiène corps & cheveux");
+    await el("lineaire_mural", "Préservatifs", -13, 141, 34, 136, "Premiers soins");
+    await el("lineaire_mural", "MKL", 97, 716, 195, 45, "Ortho & Mobilité");
+    await el("lineaire_mural", "Ordonnances / Conseil", 75, 833, 469, 62, "Conseil OTC", { rotation: 45 });
+    await el("lineaire_mural", "Ordonnances / Conseil", 397, 1170, 229, 62, "Conseil OTC", { rotation: 13 });
+    await el("lineaire_mural", "Ordonnances / Conseil", 644, 1202, 230, 59, "Conseil OTC", { rotation: 6 });
+    await el("gondole", "Mat. médical", 384, 723, 106, 62, "Ortho & Mobilité");
+    await el("espace", "Comptoir", 112, 187, 92, 169, undefined);
+    await el("espace", "Comptoir", 274, 882, 176, 74, undefined, { rotation: 31 });
+    await el("espace", "Comptoir", 439, 1029, 176, 74, undefined, { rotation: 22 });
+    await el("espace", "Comptoir", 671, 1096, 176, 73, undefined, { rotation: 4 });
+    await el("espace", "Mobilier", 722, 735, 38, 42, undefined);
+    await el("entree", "Entrée", 95, 588, 197, 127, undefined);
+    tgIds.push(await el("tg", "TG 1", 617, 1079, 44, 39, undefined, { shelves: 3 }));
+    tg5 = await el("tg", "TG 5", 1084, 1034, 117, 53, undefined, { shelves: 3 });
+    bac1 = await el("bac", "Bac 1", 339, 386, 49, 53, undefined);
+    bac2 = await el("bac", "Bac 2", 339, 449, 49, 53, undefined);
+    await el("bac", "Bac 3", 498, 682, 53, 53, undefined);
+    await el("bac", "Bac 4", 553, 682, 53, 53, undefined);
+    await el("bac", "Bac 5", 610, 682, 53, 53, undefined);
+    await el("bac", "Bac 6", 666, 682, 53, 53, undefined);
+    await el("bac", "Bac 7", 722, 682, 51, 53, undefined);
+    await el("bac", "Bac 8", 497, 767, 55, 55, undefined);
+    await el("bac", "Bac 9", 555, 767, 49, 55, undefined);
+    await el("bac", "Bac 10", 606, 767, 52, 55, undefined);
+    await el("bac", "Bac 11", 659, 767, 53, 55, undefined);
   } else {
   await tx.query("insert into floor_plans(pharmacy_id,width_cm,height_cm) values ($1,1400,900)", [pid]);
   // Linéaires muraux du fond
