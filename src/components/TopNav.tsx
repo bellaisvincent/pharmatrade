@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { LayoutDashboard, Map, ClipboardList, CalendarDays, Boxes, BarChart3, Target, ChevronDown, Plus } from "lucide-react";
+import { LayoutDashboard, Map, ClipboardList, CalendarDays, Boxes, BarChart3, Target, ChevronDown, Plus, LogOut } from "lucide-react";
 import { setPharmacy } from "@/lib/actions";
 import clsx from "clsx";
 
@@ -16,7 +16,7 @@ const TABS = [
   { href: "/performances", label: "Performances", icon: BarChart3 },
 ];
 
-export default function TopNav({ pharmacies, currentId }: { pharmacies: { id: number; name: string }[]; currentId: number }) {
+export default function TopNav({ pharmacies, currentId, canLogout }: { pharmacies: { id: number; name: string }[]; currentId: number; canLogout?: boolean }) {
   const path = usePathname();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -58,6 +58,7 @@ export default function TopNav({ pharmacies, currentId }: { pharmacies: { id: nu
             </select>
             <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4" />
           </label>
+          {canLogout && <a href="/deconnexion" title="Se déconnecter" className="ml-2 rounded-lg p-2 hover:bg-white/10"><LogOut className="h-5 w-5" /></a>}
         </div>
       </div>
     </header>

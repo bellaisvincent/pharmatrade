@@ -17,6 +17,17 @@ En ligne de commande : `npm install` puis `npm run dev`.
 - `npm run db:reset` efface la base locale (elle sera recréée avec la démo au prochain démarrage).
 - **Supabase / PostgreSQL distant** : définir `DATABASE_URL=postgresql://...` dans un fichier `.env.local`. Le schéma est créé automatiquement.
 
+## Mise en ligne (Vercel + Supabase)
+
+1. Code sur un dépôt GitHub privé.
+2. Projet Supabase (région Europe) : récupérer la chaîne de connexion *Transaction pooler* (port 6543).
+3. Vercel : importer le dépôt, puis définir les variables d'environnement :
+   - `DATABASE_URL` = chaîne de connexion Supabase (avec le mot de passe de la base) ;
+   - `APP_PASSWORD` = mot de passe d'accès au site (écran de connexion).
+4. Au premier affichage, les tables et les données de démonstration sont créées automatiquement dans Supabase.
+
+Sans `APP_PASSWORD` (en local), il n'y a pas d'écran de connexion.
+
 ## Modules du MVP
 
 | Onglet | Contenu |

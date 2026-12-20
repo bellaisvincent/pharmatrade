@@ -132,6 +132,7 @@ export async function floorPlan(pid: number) {
      from plan_elements where pharmacy_id=$1 order by id`,
     [pid]
   );
+  for (const e of elements) if (typeof e.points === "string") e.points = JSON.parse(e.points);
   return { plan: plan ?? { width_cm: 1400, height_cm: 900, background_data_url: null, background_opacity: 0.5 }, elements };
 }
 

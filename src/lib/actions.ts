@@ -39,12 +39,12 @@ export async function savePlan(input: {
       const vals = [e.kind, e.label, e.x_cm, e.y_cm, e.width_cm, e.height_cm, e.rotation, e.universe_id, e.color, e.shelves ?? 3, e.points ? JSON.stringify(e.points) : null];
       if (e.id) {
         await tx.query(
-          `update plan_elements set kind=$3,label=$4,x_cm=$5,y_cm=$6,width_cm=$7,height_cm=$8,rotation=$9,universe_id=$10,color=$11,shelves=$12,points=$13 where id=$1 and pharmacy_id=$2`,
+          `update plan_elements set kind=$3,label=$4,x_cm=$5,y_cm=$6,width_cm=$7,height_cm=$8,rotation=$9,universe_id=$10,color=$11,shelves=$12,points=$13::text::jsonb where id=$1 and pharmacy_id=$2`,
           [e.id, pid, ...vals]
         );
       } else {
         await tx.query(
-          `insert into plan_elements(pharmacy_id,kind,label,x_cm,y_cm,width_cm,height_cm,rotation,universe_id,color,shelves,points) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+          `insert into plan_elements(pharmacy_id,kind,label,x_cm,y_cm,width_cm,height_cm,rotation,universe_id,color,shelves,points) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::text::jsonb)`,
           [pid, ...vals]
         );
       }

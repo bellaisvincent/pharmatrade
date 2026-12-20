@@ -259,7 +259,7 @@ async function seedPharmacy(tx: Db, pid: number, scale: number, seed: number) {
   const el = async (kind: string, label: string, x: number, y: number, w: number, h: number, u?: string, extra: Record<string, unknown> = {}) => {
     const [r] = await tx.query<{ id: number }>(
       `insert into plan_elements(pharmacy_id,kind,label,x_cm,y_cm,width_cm,height_cm,universe_id,shelves,points,rotation)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id`,
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::text::jsonb,$11) returning id`,
       [pid, kind, label, x, y, w, h, u ? uni[u] : null, extra.shelves ?? (kind === "lineaire_mural" || kind === "gondole" ? 5 : 3), extra.points ? JSON.stringify(extra.points) : null, extra.rotation ?? 0]
     );
     return r.id;

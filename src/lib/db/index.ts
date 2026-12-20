@@ -40,7 +40,7 @@ async function createPglite(): Promise<Db> {
 
 async function createRemote(url: string): Promise<Db> {
   const postgres = (await import("postgres")).default;
-  const sql = postgres(url, { prepare: false });
+  const sql = postgres(url, { prepare: false, max: 3, ssl: url.includes("localhost") ? false : "require" });
   const wrap = (c: typeof sql): Db => ({
     async query(q, params = []) {
       return (await c.unsafe(q, params as never[])) as never[];
