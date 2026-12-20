@@ -9,10 +9,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist node_modules (
-  echo Premiere installation des dependances, patientez 1 a 3 minutes...
-  call npm install
-)
+echo Verification des dependances (1 a 3 minutes la premiere fois)...
+call npm install --no-audit --no-fund
 echo Demarrage de Pharma Trade sur http://localhost:3000 ...
 start "" cmd /c "timeout /t 8 >nul & start http://localhost:3000"
 call npm run dev
