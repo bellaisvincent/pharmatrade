@@ -36,6 +36,9 @@ nav a.off{opacity:.45;cursor:default}
 .planbox{position:relative;overflow:hidden;height:calc(100vh - 150px);min-height:480px;touch-action:none}
 @media(max-width:900px){.planbox{height:60vh;min-height:380px}}
 .planbox.edit{outline:3px solid #f97316;outline-offset:-3px}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:none;cursor:grab;touch-action:none;background:linear-gradient(#eef4f1,#dfe9e4)}#c3d.drag{cursor:grabbing}
+.c3c{display:none;position:absolute;left:12px;top:12px;gap:6px;align-items:center;flex-wrap:wrap}.c3c button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}.c3c span{font-size:12px;color:var(--mut);background:#fffc;border-radius:8px;padding:4px 8px}
+.planbox.v3 #c3d{display:block}.planbox.v3 .c3c{display:flex}.planbox.v3 #svg,.planbox.v3 .etools,.planbox.v3 .zoom{display:none}
 svg{width:100%;height:100%;display:block;cursor:grab}
 svg.panning{cursor:grabbing}
 .zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
@@ -155,11 +158,13 @@ __HEADER__
   <div class="months" id="months"></div>
   <div class="grow"></div>
   <div class="seg" id="modes"><button data-m="ops" class="on">Opérations</button><button data-m="uni">Univers</button><button data-m="heat">CA au mètre</button></div>
+  <div class="seg" id="dim" aria-label="Vue"><button data-d="2" class="on">2D</button><button data-d="3">3D</button></div>
   <button class="btn sec2" id="editBtn">✎ Modifier le plan</button>
 </div>
 <div class="wrap">
   <div class="card planbox" id="box">
     <svg id="svg" aria-label="Plan de la pharmacie"></svg>
+    <canvas id="c3d" aria-label="Plan de la pharmacie en 3D"></canvas><div class="c3c"><button id="c3l" aria-label="Tourner à gauche" title="Tourner à gauche">⟲</button><button id="c3r" aria-label="Tourner à droite" title="Tourner à droite">⟳</button><button id="c3p" title="Vue plus haute ou plus basse">⇕</button><button id="c3f" title="Recentrer">⤢</button><span>Glisse pour tourner · molette pour zoomer · clic sur une TG ou un bac pour l'ouvrir</span></div>
     <div class="etools"><span class="lbl">Mode modification</span><span class="addm"><button id="addBtn">＋ Ajouter un élément ▾</button><div class="pal" id="pal"></div></span><button id="dup" disabled title="Ctrl+D">⧉ Dupliquer</button><button id="rot" disabled title="R">⟳ 15°</button><button id="del" disabled title="Suppr">Supprimer</button><button id="undo" disabled title="Ctrl+Z">↶</button><button id="redo" disabled title="Ctrl+Y">↷</button><button id="meas" title="M">📏 Mesurer</button><button id="mag" class="on" title="Aimantation et guides">🧲 Aimant</button></div>
     <div class="zoom"><button id="zin" aria-label="Zoomer">+</button><button id="zout" aria-label="Dézoomer">−</button><button id="zfit" aria-label="Recentrer" style="font-size:14px">⤢</button></div>
     <div class="legend" id="legend"></div>
@@ -547,6 +552,66 @@ addEventListener("pointerup",e=>{if(!drag)return;const {o,gh,moved}=drag;gh.remo
  if(el&&((o.k==="tg"&&el.k==="tg")||(o.k==="bac"&&el.k==="bac"))){const prev=opAt(el.id);if(prev&&prev!==o)prev.at=o.at;o.at=el.id;sel=el.id;form=null;toast(prev&&prev!==o?`« ${o.t} » placée sur ${el.l}, « ${prev.t} » échange de place.`:`« ${o.t} » placée sur ${el.l}.`)}
  else if(el)toast(o.k==="tg"?"Une opération TG se place sur une tête de gondole.":"Une opération bac se place sur un bac soldeur.");
  render()});
+
+// ===== Vue 3D : extrusion du plan (projection axonométrique), rotation à la souris ou au doigt =====
+const V3={on:false,yaw:-.5,pitch:.95,zoom:1,px:0,py:0};
+const H3={mur:190,gond:160,tg:140,bac:75,comptoir:105,caisse:110,meuble:120,vitrine:200,poteau:260,zone:2,entree:2};
+function col3(e){const op=opAt(e.id);const u=e.u?U[e.u]:null;
+ if(mode==="heat"&&(e.k==="mur"||e.k==="gond"||e.k==="tg"))return heatColor(caPerM(e.u));
+ if(u&&(e.k==="mur"||e.k==="gond"))return mode==="uni"?u[1]:mix(u[1],.45);
+ return {mur:"#f8fafc",gond:"#f8fafc",tg:op?"#7e22ce":"#e9d5ff",bac:op?"#facc15":"#fef3c7",comptoir:"#1f5f43",caisse:"#1f5f43",meuble:"#ece6dc",vitrine:"#bae6fd",poteau:"#4b5563",zone:"#bbf7d0",entree:"#bae6fd"}[e.k]||"#e5e7eb"}
+function rgb3(hex){return hex.startsWith("rgb")?hex.match(/\d+/g).slice(0,3).map(Number):[1,3,5].map(i=>parseInt((hex.length===4?hex.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):hex).slice(i,i+2),16))}
+function mix(hex,a){return`rgb(${rgb3(hex).map(v=>Math.round(255-(255-v)*a)).join(",")})`}
+function shade(hex,f){const c=rgb3(hex);return`rgb(${c.map(v=>Math.round(Math.min(255,v*f))).join(",")})`}
+function render3d(){const cv=$("c3d");if(!V3.on)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ const cx=PLAN.w/2,cy=PLAN.h/2,cs=Math.cos(V3.yaw),sn=Math.sin(V3.yaw),sp=Math.sin(V3.pitch),cp=Math.cos(V3.pitch);
+ const R=(x,y)=>[(x-cx)*cs-(y-cy)*sn,(x-cx)*sn+(y-cy)*cs];
+ const diag=Math.hypot(PLAN.w,PLAN.h);const k=Math.min(W,H*1.15)/diag*V3.zoom;
+ const P3=(x,y,z)=>{const [a,b]=R(x,y);return[W/2+V3.px+a*k,H/2+V3.py+(b*sp-z*cp)*k]};
+ // sol
+ const O=PLAN.outline;c.beginPath();for(let i=0;i<O.length;i+=2){const [X,Y]=P3(O[i],O[i+1],0);i?c.lineTo(X,Y):c.moveTo(X,Y)}c.closePath();c.fillStyle="#f3ebe0";c.fill();
+ // objets : murs extérieurs + éléments, triés du plus loin au plus proche
+ const items=[];
+ for(let i=0;i<O.length;i+=2){const j=(i+2)%O.length;const d=(R(O[i],O[i+1])[1]+R(O[j],O[j+1])[1])/2;items.push({wall:true,pts:[[O[i],O[i+1]],[O[j],O[j+1]]],z:d<0?230:22,d:d<0?-1e9:1e9})}
+ for(const e of EL){const r=(e.r||0)*Math.PI/180,ex=e.x+e.w/2,ey=e.y+e.h/2,co=Math.cos(r),si=Math.sin(r);
+  const pts=[[-e.w/2,-e.h/2],[e.w/2,-e.h/2],[e.w/2,e.h/2],[-e.w/2,e.h/2]].map(([a,b])=>[ex+a*co-b*si,ey+a*si+b*co]);
+  items.push({e,pts,z:H3[e.k]??100,d:Math.max(...pts.map(([x,y])=>R(x,y)[1]))-.01*(H3[e.k]??100)})}
+ items.sort((a,b)=>a.d-b.d);const hits=[];
+ for(const it of items){
+  if(it.wall){const [[x1,y1],[x2,y2]]=it.pts;const q=[P3(x1,y1,0),P3(x2,y2,0),P3(x2,y2,it.z),P3(x1,y1,it.z)];
+   c.beginPath();q.forEach(([X,Y],i)=>i?c.lineTo(X,Y):c.moveTo(X,Y));c.closePath();c.fillStyle=it.z>100?"#e2e8f0":"#cbd5e1";c.fill();c.strokeStyle="#94a3b8";c.lineWidth=1;c.stroke();continue}
+  const e=it.e,z=it.z,base=col3(e),sel3=sel===e.id;
+  const bot=it.pts.map(([x,y])=>P3(x,y,0)),top=it.pts.map(([x,y])=>P3(x,y,z));
+  // faces latérales visibles (orientées vers l'observateur)
+  for(let i=0;i<4;i++){const j=(i+1)%4;const [ax,ay]=bot[i],[bx,by]=bot[j];const cross=(bx-ax)*(top[i][1]-ay)-(by-ay)*(top[i][0]-ax);if(cross>=0)continue;
+   const [x1,y1]=it.pts[i],[x2,y2]=it.pts[j];const nx=(y2-y1),ny=-(x2-x1);const lum=.72+.18*((nx*Math.cos(V3.yaw+.8)+ny*Math.sin(V3.yaw+.8))/(Math.hypot(nx,ny)||1));
+   c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(top[j][0],top[j][1]);c.lineTo(top[i][0],top[i][1]);c.closePath();c.fillStyle=shade(base,lum);c.fill();c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=1;c.stroke()}
+  c.beginPath();top.forEach(([X,Y],i)=>i?c.lineTo(X,Y):c.moveTo(X,Y));c.closePath();c.fillStyle=base;c.fill();c.strokeStyle=sel3?"#f97316":e.k==="tg"?"#7e22ce":e.k==="bac"?"#ca8a04":"rgba(0,0,0,.25)";c.lineWidth=sel3?3:1.2;c.stroke();
+  // produits sur les linéaires (bandes colorées en façade)
+  hits.push({e,poly:top,bot});
+  // étiquettes
+  const op=opAt(e.id);const mxp=top.reduce((t,p)=>[t[0]+p[0]/4,t[1]+p[1]/4],[0,0]);
+  const lab=e.k==="tg"?(op?op.t:e.l+" · libre"):e.k==="bac"?(op?op.t:""):(e.k==="mur"||e.k==="gond"||e.k==="comptoir")&&Math.max(e.w,e.h)*k>60?e.l:"";
+  if(lab){c.font=`${e.k==="tg"||e.k==="bac"?700:600} ${Math.max(10,Math.min(14,11*V3.zoom))}px system-ui,Segoe UI,sans-serif`;c.textAlign="center";c.textBaseline="middle";const w=c.measureText(lab).width+10;
+   c.fillStyle=e.k==="tg"&&op?"#581c87":e.k==="bac"&&op?"#713f12":"rgba(255,255,255,.88)";c.beginPath();c.roundRect?c.roundRect(mxp[0]-w/2,mxp[1]-10,w,20,6):c.rect(mxp[0]-w/2,mxp[1]-10,w,20);c.fill();
+   c.fillStyle=(e.k==="tg"||e.k==="bac")&&op?"#fff":"#0f4d30";c.fillText(lab.length>26?lab.slice(0,25)+"…":lab,mxp[0],mxp[1]+.5)}
+ }
+ V3.hits=hits}
+function inPoly(x,y,P){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)o=!o}return o}
+function set3d(on){V3.on=on;$("box").classList.toggle("v3",on);[...$("dim").children].forEach(b=>b.classList.toggle("on",(b.dataset.d==="3")===on));if(on){if(edit)$("editBtn").click();render3d()}}
+$("dim").addEventListener("click",e=>{const b=e.target.closest("button");if(b)set3d(b.dataset.d==="3")});
+{const cv=$("c3d");let dr=null,moved=false;const pts=new Map();
+ cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);dr={x:e.clientX,y:e.clientY,yaw:V3.yaw,pitch:V3.pitch,px:V3.px,py:V3.py,d:pts.size===2?Math.hypot(...[...pts.values()].reduce((a,b)=>[a[0]-b[0],a[1]-b[1]])):0,z:V3.zoom};moved=false;cv.classList.add("drag")});
+ cv.addEventListener("pointermove",e=>{if(!dr)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;
+  if(pts.size===2&&dr.d){const d=Math.hypot(...[...pts.values()].reduce((a,b)=>[a[0]-b[0],a[1]-b[1]]));V3.zoom=Math.max(.5,Math.min(4,dr.z*d/dr.d))}
+  else if(e.shiftKey||e.button===2){V3.px=dr.px+dx;V3.py=dr.py+dy}else{V3.yaw=dr.yaw+dx*.008;V3.pitch=Math.max(.35,Math.min(1.45,dr.pitch-dy*.005))}render3d()});
+ const up=e=>{pts.delete(e.pointerId);cv.classList.remove("drag");if(dr&&!moved&&V3.hits){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const inPrism=h=>inPoly(x,y,h.poly)||h.bot.some((b,i)=>{const j=(i+1)%4;return inPoly(x,y,[b,h.bot[j],h.poly[j],h.poly[i]])});const h=[...V3.hits].reverse().find(h=>(h.e.k==="tg"||h.e.k==="bac")&&inPrism(h))||[...V3.hits].reverse().find(inPrism);if(h){set3d(false);select(h.e.id)}}dr=pts.size?dr:null};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ cv.addEventListener("wheel",e=>{e.preventDefault();V3.zoom=Math.max(.5,Math.min(4,V3.zoom*(e.deltaY<0?1.12:1/1.12)));render3d()},{passive:false});
+ $("c3l").addEventListener("click",()=>{V3.yaw-=Math.PI/4;render3d()});$("c3r").addEventListener("click",()=>{V3.yaw+=Math.PI/4;render3d()});
+ $("c3p").addEventListener("click",()=>{V3.pitch=V3.pitch>1.1?.7:V3.pitch<.8?.95:1.3;render3d()});$("c3f").addEventListener("click",()=>{Object.assign(V3,{yaw:-.5,pitch:.95,zoom:1,px:0,py:0});render3d()});
+ addEventListener("resize",()=>render3d())}
+{const r0=render;render=function(){r0();render3d()}}
 ptWatch("plan",()=>EL);ptWatch("ops",ptOpsOut);
 fit();render();
 }

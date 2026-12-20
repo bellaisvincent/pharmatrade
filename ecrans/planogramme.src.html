@@ -232,7 +232,7 @@ const eur=(n,d=0)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR
 const num=(n,d=1)=>n.toFixed(d).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){const t=$("toast");t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,3000)}
-const mpf=()=>Math.max(...P.map(p=>p.mg/12/p.f));
+const mpf=()=>Math.max(1,...P.filter(p=>p.f).map(p=>p.mg/12));
 function seqColor(t){const s=[[238,246,241],[157,213,178],[42,143,88],[12,63,40]];t=Math.max(0,Math.min(1,t));const q=t*3,i=Math.min(2,Math.floor(q)),f=q-i;return`rgb(${s[i].map((a,j)=>Math.round(a+(s[i+1][j]-a)*f))})`}
 // ---------- contrôle photo : la photo du rayon comparée au planogramme ----------
 const PHOTO={resp:"__PH_RESP__",pp:"__PH_PP__"};
@@ -264,7 +264,7 @@ function render(){
   const CM=mode==="cons"?conseils():null;
   for(const p of ps){if(!p.f)continue;const [bg,tc,ac]=BR[p.b];const rc=rclass(p);let ov="",badge="";const dim=sel&&sel!==p.id&&mode==="focus";
    if(mode==="rot"){ov=rc==="mid"?`<div class="ov" style="background:#fff;opacity:.55"></div>`:`<div class="ov" style="background:${RC[rc][3]};opacity:.55"></div>`;badge=`<span class="badge" style="color:${RC[rc][3]}">${RC[rc][1]}</span>`}
-   if(mode==="mrg"){ov=`<div class="ov" style="background:${seqColor((p.mg/12/p.f)/mpf())};opacity:.85"></div>`;badge=`<span class="badge" style="color:#0f4d30">${eur(p.mg/12/p.f)}</span>`}
+   if(mode==="mrg"){ov=`<div class="ov" style="background:${seqColor(Math.max(0,p.mg/12)/mpf())};opacity:.85"></div>`;badge=`<span class="badge" style="color:#0f4d30" title="Marge mensuelle du produit">${eur(p.mg/12)}</span>`}
    if(mode==="cons"){const c=CM.find(c=>c.pids[0]===p.id&&c.ty!=="seg")||CM.find(c=>c.pids.includes(p.id)&&c.ty!=="seg");if(c){const [,ic,col]=CT[c.ty];ov=`<div class="ov" style="background:${col};opacity:.45"></div>`;badge=`<span class="badge" style="color:${col}">${ic}</span>`}else ov=`<div class="ov" style="background:#fff;opacity:.6"></div>`}
    if(mode==="chk"&&chk().state==="done"){const e=chk().ecarts.find(x=>x.pid===p.id&&!x.done);if(e){const c=ET[e.ty][1];ov=`<div class="ov" style="background:${c};opacity:${e.ty==="rup"?.75:.5}"></div>`;badge=`<span class="badge" style="color:${c}">${e.ty==="rup"?"Vide":e.ty==="fac"?"Facings":e.ty==="pla"?"Place":"Prix"}</span>`}else ov=`<div class="ov" style="background:#fff;opacity:.45"></div>`}
    if(mode==="stk"){const c=cover(p);const col=c<.5?"#b91c1c":c>3?"#d97706":"#15803d";ov=`<div class="ov" style="background:${col};opacity:.5"></div>`;badge=`<span class="badge" style="color:${col}">${c<.5?"Rupture":num(c)+" m"}</span>`}
@@ -279,7 +279,7 @@ function render(){
  renderLegend();renderSide()}
 function renderLegend(){const L=$("legend");
  if(mode==="rot")L.innerHTML=Object.values(RC).map(([n,ic,,c])=>`<span><em style="background:${c}"></em>${ic} ${n}</span>`).join("")+`<span style="color:var(--mut)">Ventes par facing et par mois, comparées à la médiane du rayon (${num(med)})</span>`;
- else if(mode==="mrg")L.innerHTML=`<span>Marge mensuelle par facing</span><span class="ramp"></span><span style="color:var(--mut)">faible → forte (max ${eur(mpf())})</span>`;
+ else if(mode==="mrg")L.innerHTML=`<span>Marge mensuelle par produit</span><span class="ramp"></span><span style="color:var(--mut)">faible → forte (max ${eur(mpf())})</span>`;
  else if(mode==="cons")L.innerHTML=Object.values(CT).filter(([n])=>n!=="Équilibre des segments").map(([n,ic,c])=>`<span><em style="background:${c}"></em>${ic} ${n}</span>`).join("")+`<span style="color:var(--mut)">Le conseil principal de chaque référence. Cliquez pour le détail.</span>`;
  else if(mode==="chk")L.innerHTML=chk().state==="done"?Object.values(ET).slice(0,4).map(([n,c])=>`<span><em style="background:${c}"></em>${n}</span>`).join("")+`<span style="color:var(--mut)">Écarts entre la photo et le planogramme</span>`:`<span style="color:var(--mut)">Ajoute une photo du rayon dans le panneau de droite pour la comparer au planogramme.</span>`;
  else if(mode==="stk")L.innerHTML=`<span><em style="background:#b91c1c"></em>Moins de 15 jours de stock</span><span><em style="background:#15803d"></em>Stock correct</span><span><em style="background:#d97706"></em>Plus de 3 mois de stock</span>`;
@@ -308,7 +308,7 @@ function product(p){const [bg,tc]=BR[p.b];const rc=rclass(p);const r=reco(p);con
  <span class="rot" style="color:${RC[rc][3]}">${RC[rc][1]} ${RC[rc][0]}</span>
  <div class="kpis"><div class="kpi"><b>${p.rot}</b><span>ventes / mois (déc.)</span></div><div class="kpi"><b>${eur(p.ca)}</b><span>CA HT 12 mois</span></div><div class="kpi"><b>${eur(p.mg)}</b><span>Marge 12 mois</span></div></div>
  <div><div style="font-size:13px;font-weight:600;margin-bottom:4px">Ventes en unités, 12 derniers mois</div><div class="mbars" id="mb">${p.m12.map((v,i)=>`<i style="height:${v/mx*100}%" data-v="${v}" data-i="${i}"></i>`).join("")}<span class="mtip" id="mt"></span></div><div class="mlab">${ML.map(m=>`<span>${m}</span>`).join("")}</div></div>
- <table class="tbl"><tr><td>Prix de vente TTC</td><td>${eur(p.ttc,2)}</td></tr><tr><td>Prix d'achat HT</td><td>${eur(p.pa,2)}</td></tr><tr><td>Taux de marque</td><td>${Math.round(p.tm*100)} %</td></tr><tr><td>Marge par unité</td><td>${eur(p.ht-p.pa,2)}</td></tr><tr><td>Ventes par facing et par mois</td><td>${num(pf(p))} (médiane ${num(med)})</td></tr><tr><td>Marge mensuelle par facing</td><td>${eur(p.mg/12/p.f)}</td></tr><tr><td>Stock</td><td>${p.stk} unités · ${cover(p)<SEU.rup?`<span style="color:#b91c1c">${Math.round(cover(p)*30)} jours</span>`:num(cover(p))+" mois"}</td></tr><tr><td>Rang du rayon (marge)</td><td>${[...P].sort((a,b)=>b.mg-a.mg).indexOf(p)+1} / ${P.length}</td></tr></table>
+ <table class="tbl"><tr><td>Prix de vente TTC</td><td>${eur(p.ttc,2)}</td></tr><tr><td>Prix d'achat HT</td><td>${eur(p.pa,2)}</td></tr><tr><td>Taux de marque</td><td>${Math.round(p.tm*100)} %</td></tr><tr><td>Marge par unité</td><td>${eur(p.ht-p.pa,2)}</td></tr><tr><td>Ventes par facing et par mois</td><td>${num(pf(p))} (médiane ${num(med)})</td></tr><tr><td>Marge mensuelle du produit</td><td>${eur(p.mg/12)}</td></tr><tr><td>Stock</td><td>${p.stk} unités · ${cover(p)<SEU.rup?`<span style="color:#b91c1c">${Math.round(cover(p)*30)} jours</span>`:num(cover(p))+" mois"}</td></tr><tr><td>Rang du rayon (marge)</td><td>${[...P].sort((a,b)=>b.mg-a.mg).indexOf(p)+1} / ${P.length}</td></tr></table>
  ${conseils().some(c=>c.pids.includes(p.id)&&c.ty!=="seg")?"":`<div class="reco ${r[0]}">${esc(r[1])}</div>`}
  ${(()=>{const C=conseils().filter(c=>c.pids.includes(p.id));return C.length?`<div><div style="font-size:13px;font-weight:600;margin-bottom:6px">Conseils pour cette référence</div>${C.map(consCard).join("")}</div>`:""})()}
  <div class="fac"><span>Facings</span><button data-f="-1" aria-label="Retirer un facing">−</button><b>${p.f}</b><button data-f="1" aria-label="Ajouter un facing">+</button><span class="hint">${Math.round(p.f*pw(p))} cm de linéaire</span></div>
