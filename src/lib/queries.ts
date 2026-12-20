@@ -123,8 +123,8 @@ export type PlanElement = {
 };
 export async function floorPlan(pid: number) {
   const db = await getDb();
-  const [plan] = await db.query<{ width_cm: number; height_cm: number; background_data_url: string | null; background_opacity: number }>(
-    "select width_cm,height_cm,background_data_url,background_opacity::float background_opacity from floor_plans where pharmacy_id=$1",
+  const [plan] = await db.query<{ width_cm: number; height_cm: number; background_data_url: string | null; background_opacity: number; outline: number[] | null; bg_lines: number[][] | null }>(
+    "select width_cm,height_cm,background_data_url,background_opacity::float background_opacity,outline,bg_lines from floor_plans where pharmacy_id=$1",
     [pid]
   );
   const elements = await db.query<PlanElement>(
@@ -133,7 +133,9 @@ export async function floorPlan(pid: number) {
     [pid]
   );
   for (const e of elements) if (typeof e.points === "string") e.points = JSON.parse(e.points);
-  return { plan: plan ?? { width_cm: 1400, height_cm: 900, background_data_url: null, background_opacity: 0.5 }, elements };
+  if (plan && typeof plan.outline === "string") plan.outline = JSON.parse(plan.outline);
+  if (plan && typeof plan.bg_lines === "string") plan.bg_lines = JSON.parse(plan.bg_lines);
+  return { plan: plan ?? { width_cm: 1400, height_cm: 900, background_data_url: null, background_opacity: 0.5, outline: null, bg_lines: null }, elements };
 }
 
 // ---------- Objectifs et plan commercial ----------

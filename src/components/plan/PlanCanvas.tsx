@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Stage, Layer, Rect, Text, Group, Arrow, Circle, Transformer, Image as KImage, Line } from "react-konva";
 import type Konva from "konva";
 import { KINDS, type El, type OpOnPlan } from "./types";
+import { polygonArea, segLength } from "@/lib/plan/geometry";
 
 type Props = {
   widthCm: number;
@@ -17,6 +18,11 @@ type Props = {
   background: string | null;
   backgroundOpacity: number;
   highlightUniverse: number | null;
+  outline: number[] | null;
+  bgLines: number[][];
+  onOutlineChange: (pts: number[]) => void;
+  drawing: number[] | null; // tracé des murs en cours
+  onDrawPoint: (x: number, y: number) => void;
 };
 
 const PAD = 40; // cm autour du plan
@@ -29,6 +35,10 @@ export default function PlanCanvas(p: Props) {
   const trRef = useRef<Konva.Transformer>(null);
   const layerRef = useRef<Konva.Layer>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
+  const [hover, setHover] = useState<[number, number] | null>(null);
+  const ol = p.outline && p.outline.length >= 6 ? p.outline : null;
+  const olAbs = ol ? ol.map((v) => v + PAD) : null;
+  const wallsSelected = p.selected === "__walls";
 
   useEffect(() => {
     const el = wrap.current;
@@ -46,8 +56,10 @@ export default function PlanCanvas(p: Props) {
     i.src = p.background;
   }, [p.background]);
 
-  const scale = w / (p.widthCm + PAD * 2);
-  const h = (p.heightCm + PAD * 2 + 50) * scale;
+  const scale = Math.min(w / (p.widthCm + PAD * 2), 680 / (p.heightCm + PAD * 2));
+  const Y0 = PAD + p.heightCm + PAD / 2 + 14 / scale; // ligne de la barre d'échelle
+  const SX = PAD + 62 / scale; // début de la barre d'échelle
+  const h = (p.heightCm + PAD * 2) * scale + 80;
 
   useEffect(() => {
     const tr = trRef.current;
@@ -69,23 +81,68 @@ export default function PlanCanvas(p: Props) {
         scaleX={scale}
         scaleY={scale}
         onMouseDown={(e) => {
+          if (p.drawing) return;
           if (e.target === e.target.getStage() || e.target.name() === "floor") p.onSelect(null);
+        }}
+        onClick={(e) => {
+          if (!p.drawing) return;
+          const pos = e.target.getStage()?.getPointerPosition();
+          if (pos) p.onDrawPoint(snap(pos.x / scale - PAD), snap(pos.y / scale - PAD));
+        }}
+        onMouseMove={(e) => {
+          if (!p.drawing) return;
+          const pos = e.target.getStage()?.getPointerPosition();
+          if (pos) setHover([snap(pos.x / scale - PAD), snap(pos.y / scale - PAD)]);
         }}
       >
         <Layer listening={false}>
           {/* Sol + murs */}
-          <Rect x={PAD - 12} y={PAD - 12} width={p.widthCm + 24} height={p.heightCm + 24} fill="#3f3f46" cornerRadius={6} />
-          <Rect x={PAD} y={PAD} width={p.widthCm} height={p.heightCm} fill="#f6efe8" />
-          {Array.from({ length: Math.floor(p.widthCm / 50) }, (_, i) => (
-            <Line key={"v" + i} points={[PAD + (i + 1) * 50, PAD, PAD + (i + 1) * 50, PAD + p.heightCm]} stroke="#ebe0d5" strokeWidth={1} />
-          ))}
-          {Array.from({ length: Math.floor(p.heightCm / 50) }, (_, i) => (
-            <Line key={"h" + i} points={[PAD, PAD + (i + 1) * 50, PAD + p.widthCm, PAD + (i + 1) * 50]} stroke="#ebe0d5" strokeWidth={1} />
-          ))}
+          {!olAbs && <Rect x={PAD - 12} y={PAD - 12} width={p.widthCm + 24} height={p.heightCm + 24} fill="#3f3f46" cornerRadius={6} />}
+          {olAbs ? <Line points={olAbs} closed fill="#f6efe8" /> : <Rect x={PAD} y={PAD} width={p.widthCm} height={p.heightCm} fill="#f6efe8" />}
+          <Group clipFunc={olAbs ? (ctx) => { ctx.beginPath(); ctx.moveTo(olAbs[0], olAbs[1]); for (let i = 2; i < olAbs.length; i += 2) ctx.lineTo(olAbs[i], olAbs[i + 1]); ctx.closePath(); } : undefined}>
+            {Array.from({ length: Math.floor(p.widthCm / 50) }, (_, i) => (
+              <Line key={"v" + i} points={[PAD + (i + 1) * 50, PAD, PAD + (i + 1) * 50, PAD + p.heightCm]} stroke="#ebe0d5" strokeWidth={1} />
+            ))}
+            {Array.from({ length: Math.floor(p.heightCm / 50) }, (_, i) => (
+              <Line key={"h" + i} points={[PAD, PAD + (i + 1) * 50, PAD + p.widthCm, PAD + (i + 1) * 50]} stroke="#ebe0d5" strokeWidth={1} />
+            ))}
+          </Group>
           {img && <KImage image={img} x={PAD} y={PAD} width={p.widthCm} height={p.heightCm} opacity={p.backgroundOpacity} />}
+          {p.bgLines.map((l, i) => <Line key={"bg" + i} points={l.map((v) => v + PAD)} stroke="#9ca3af" strokeWidth={2} />)}
         </Layer>
         <Layer ref={layerRef}>
           <Rect name="floor" x={PAD} y={PAD} width={p.widthCm} height={p.heightCm} fill="rgba(0,0,0,0)" />
+          {olAbs && (
+            <Line points={olAbs} closed stroke={wallsSelected ? "#f97316" : "#3f3f46"} strokeWidth={12} lineJoin="miter" hitStrokeWidth={24}
+              listening={p.editable && !p.drawing}
+              onClick={() => p.onSelect("__walls")}
+              onDblClick={(e) => {
+                // double-clic sur un mur : ajoute un angle
+                const pos = e.target.getStage()?.getPointerPosition();
+                if (!pos || !ol) return;
+                const x = snap(pos.x / scale - PAD), y = snap(pos.y / scale - PAD);
+                let best = 0, bd = Infinity;
+                for (let i = 0; i < ol.length / 2; i++) {
+                  const j = (i + 1) % (ol.length / 2);
+                  const d = distSeg(x, y, ol[2 * i], ol[2 * i + 1], ol[2 * j], ol[2 * j + 1]);
+                  if (d < bd) { bd = d; best = i; }
+                }
+                const np = [...ol]; np.splice(2 * best + 2, 0, x, y); p.onOutlineChange(np);
+              }}
+            />
+          )}
+          {ol && Array.from({ length: ol.length / 2 }, (_, i) => {
+            const L = segLength(ol, i);
+            if (L * scale < 42) return null;
+            const j = (i + 1) % (ol.length / 2);
+            const x1 = ol[2 * i] + PAD, y1 = ol[2 * i + 1] + PAD, x2 = ol[2 * j] + PAD, y2 = ol[2 * j + 1] + PAD;
+            let ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+            if (ang > 90 || ang < -90) ang += 180;
+            return (
+              <Text key={"len" + i} x={(x1 + x2) / 2} y={(y1 + y2) / 2} text={`${(L / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`}
+                fontSize={12 / scale} fill="#374151" rotation={ang} offsetX={24 / scale} offsetY={-9 / scale} listening={false} />
+            );
+          })}
           {sorted.map((e) => {
             const k = KINDS[e.kind] ?? KINDS.espace;
             const sel = p.selected === e.key;
@@ -215,6 +272,22 @@ export default function PlanCanvas(p: Props) {
               </Group>
             );
           })}
+          {p.editable && wallsSelected && ol && Array.from({ length: ol.length / 2 }, (_, i) => (
+            <Circle key={"a" + i} x={ol[2 * i] + PAD} y={ol[2 * i + 1] + PAD} radius={9} fill="#fff" stroke="#f97316" strokeWidth={3} draggable
+              onDragMove={(ev) => { const np = [...ol]; np[2 * i] = snap(ev.target.x() - PAD); np[2 * i + 1] = snap(ev.target.y() - PAD); p.onOutlineChange(np); }}
+              onDblClick={() => { if (ol.length > 6) { const np = [...ol]; np.splice(2 * i, 2); p.onOutlineChange(np); } }}
+            />
+          ))}
+          {p.drawing && (
+            <Group listening={false}>
+              <Line points={[...p.drawing, ...(hover ?? [])].map((v) => v + PAD)} stroke="#f97316" strokeWidth={6} dash={[14, 8]} />
+              {Array.from({ length: p.drawing.length / 2 }, (_, i) => <Circle key={i} x={p.drawing![2 * i] + PAD} y={p.drawing![2 * i + 1] + PAD} radius={7} fill={i === 0 ? "#16a34a" : "#f97316"} />)}
+              {hover && p.drawing.length >= 2 && (
+                <Text x={hover[0] + PAD + 12} y={hover[1] + PAD + 12} fontSize={15} fill="#9a3412"
+                  text={`${(Math.hypot(hover[0] - p.drawing[p.drawing.length - 2], hover[1] - p.drawing[p.drawing.length - 1]) / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} m`} />
+              )}
+            </Group>
+          )}
           <Transformer
             ref={trRef}
             rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
@@ -225,16 +298,16 @@ export default function PlanCanvas(p: Props) {
         </Layer>
         <Layer listening={false}>
           {/* Échelle */}
-          <Text x={PAD} y={PAD + p.heightCm + 22} text="Échelle" fontSize={16} fill="#374151" />
-          <Line points={[PAD + 70, PAD + p.heightCm + 34, PAD + 70 + 500, PAD + p.heightCm + 34]} stroke="#111827" strokeWidth={2.5} />
+          <Text x={PAD} y={Y0 - 7 / scale} text="Échelle" fontSize={13 / scale} fill="#374151" />
+          <Line points={[SX, Y0, SX + 500, Y0]} stroke="#111827" strokeWidth={2 / scale} />
           {Array.from({ length: 6 }, (_, i) => (
             <Group key={i}>
-              <Line points={[PAD + 70 + i * 100, PAD + p.heightCm + 26, PAD + 70 + i * 100, PAD + p.heightCm + 42]} stroke="#111827" strokeWidth={2.5} />
-              <Text x={PAD + 70 + i * 100 - 15} y={PAD + p.heightCm + 46} width={30} align="center" text={i === 5 ? "5 m" : String(i)} fontSize={14} fill="#374151" />
+              <Line points={[SX + i * 100, Y0 - 6 / scale, SX + i * 100, Y0 + 6 / scale]} stroke="#111827" strokeWidth={2 / scale} />
+              <Text x={SX + i * 100 - 20 / scale} y={Y0 + 9 / scale} width={40 / scale} align="center" text={i === 5 ? "5 m" : String(i)} fontSize={11 / scale} fill="#374151" />
             </Group>
           ))}
-          <Text x={PAD} y={PAD + p.heightCm + 22} width={p.widthCm} align="right" fontSize={17} fill="#374151"
-            text={`Surface au sol : ${((p.widthCm * p.heightCm) / 10000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} m²  (${p.widthCm / 100} × ${p.heightCm / 100} m)`} />
+          <Text x={SX + 520 + 20 / scale} y={Y0 - 7 / scale} fontSize={13 / scale} fill="#374151"
+            text={`Surface au sol : ${((ol ? polygonArea(ol) : p.widthCm * p.heightCm) / 10000).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} m²  (emprise ${(p.widthCm / 100).toLocaleString("fr-FR")} × ${(p.heightCm / 100).toLocaleString("fr-FR")} m)`} />
         </Layer>
       </Stage>
     </div>
@@ -250,4 +323,10 @@ function mix(hex: string, amount: number) {
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   const m = (c: number) => Math.round(c + (255 - c) * amount);
   return `rgb(${m(r)},${m(g)},${m(b)})`;
+}
+
+function distSeg(px: number, py: number, x1: number, y1: number, x2: number, y2: number) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const t = dx || dy ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy))) : 0;
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }

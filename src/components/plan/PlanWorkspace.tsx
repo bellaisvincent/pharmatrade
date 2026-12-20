@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import {
   Pencil, Save, X, Plus, Trash2, Copy, Upload, ChevronLeft, ChevronRight, LayoutGrid, Tag, ShoppingBasket, ShoppingCart, MoveHorizontal,
-  Sparkles, BarChart3, MapPin, Ruler,
+  Sparkles, BarChart3, MapPin, Ruler, FileUp, PenLine, Eraser,
 } from "lucide-react";
+import { polygonArea, rotatePlan, straightenAngle, mirrorY } from "@/lib/plan/geometry";
 import { savePlan, moveOperation } from "@/lib/actions";
 import { KINDS, OCCUPYING, type El } from "./types";
 import { MONTHS, MONTHS_SHORT, eur, num, pct } from "@/lib/calc";
@@ -20,7 +21,7 @@ type Op = { id: number; kind: string; title: string; brands: string; discount_pc
 type Props = {
   month: string;
   salesArea: number;
-  plan: { width_cm: number; height_cm: number; background_data_url: string | null; background_opacity: number };
+  plan: { width_cm: number; height_cm: number; background_data_url: string | null; background_opacity: number; outline: number[] | null; bg_lines: number[][] | null };
   elements: PlanElement[];
   universes: Universe[];
   ops: Op[];
@@ -45,12 +46,62 @@ export default function PlanWorkspace(p: Props) {
   const [hlUni, setHlUni] = useState<number | null>(null);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
+  const [outline, setOutline] = useState<number[] | null>(p.plan.outline);
+  const [bgLines, setBgLines] = useState<number[][]>(p.plan.bg_lines ?? []);
+  const [drawing, setDrawing] = useState<number[] | null>(null);
+
+  const finishDrawing = () => {
+    if (drawing && drawing.length >= 6) {
+      setOutline(drawing);
+      const xs = drawing.filter((_, i) => i % 2 === 0), ys = drawing.filter((_, i) => i % 2 === 1);
+      setDims({ w: Math.max(dims.w, Math.ceil(Math.max(...xs) / 10) * 10), h: Math.max(dims.h, Math.ceil(Math.max(...ys) / 10) * 10) });
+      setDirty(true);
+    }
+    setDrawing(null);
+  };
+  useEffect(() => {
+    if (!drawing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter") finishDrawing();
+      if (e.key === "Escape") setDrawing(null);
+      if (e.key === "Backspace") setDrawing((d) => (d ? d.slice(0, -2) : d));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const rotate = (deg: number) => {
+    const r = rotatePlan(outline, bgLines, deg);
+    setOutline(r.outline); setBgLines(r.lines); setDims({ w: Math.max(100, r.width_cm), h: Math.max(100, r.height_cm) }); setDirty(true);
+  };
+  const mirror = () => {
+    const r = mirrorY(outline, bgLines, dims.h);
+    setOutline(r.outline); setBgLines(r.lines);
+    setEls((xs) => xs.map((e) => e.kind === "circulation" ? { ...e, points: (e.points ?? []).map((v, i) => (i % 2 ? dims.h - v - 2 * e.y_cm : v)) } : { ...e, y_cm: dims.h - e.y_cm - e.height_cm, rotation: -e.rotation }));
+    setDirty(true);
+  };
+  const onDxf = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const { parseDxf } = await import("@/lib/plan/dxf");
+      const r = parseDxf(await f.text());
+      setOutline(r.outline);
+      setBgLines(r.lines);
+      setDims({ w: Math.max(100, r.width_cm), h: Math.max(100, r.height_cm) });
+      setDirty(true);
+      setMsg(`DXF importé (unités : ${r.unitLabel})${r.area_m2 ? ` · surface ${num(r.area_m2, 2)} m²` : " · aucun contour fermé trouvé, tracés affichés en fond"}. Replacez le mobilier puis enregistrez.`);
+    } catch (e) {
+      alert("Import DXF impossible : " + (e as Error).message);
+    }
+  };
 
   useEffect(() => {
     if (!dirty) {
       setEls(p.elements.map(toEl));
       setDims({ w: p.plan.width_cm, h: p.plan.height_cm });
       setBg(p.plan.background_data_url);
+      setOutline(p.plan.outline);
+      setBgLines(p.plan.bg_lines ?? []);
     }
   }, [p.elements, p.plan, dirty]);
 
@@ -94,16 +145,16 @@ export default function PlanWorkspace(p: Props) {
   const save = () =>
     start(async () => {
       await savePlan({
-        width_cm: dims.w, height_cm: dims.h, background_data_url: bg, background_opacity: bgOpacity,
+        width_cm: dims.w, height_cm: dims.h, background_data_url: bg, background_opacity: bgOpacity, outline, bg_lines: bgLines,
         elements: els.map(({ key: _k, ...e }) => e),
       });
       setDirty(false);
       setEdit(false);
       setMsg("Plan enregistré.");
       router.refresh();
-      setTimeout(() => setMsg(null), 2500);
+      setTimeout(() => setMsg(null), 4000);
     });
-  const cancel = () => { setDirty(false); setEdit(false); setSelected(null); setEls(p.elements.map(toEl)); setDims({ w: p.plan.width_cm, h: p.plan.height_cm }); setBg(p.plan.background_data_url); };
+  const cancel = () => { setDrawing(null); setOutline(p.plan.outline); setBgLines(p.plan.bg_lines ?? []); setDirty(false); setEdit(false); setSelected(null); setEls(p.elements.map(toEl)); setDims({ w: p.plan.width_cm, h: p.plan.height_cm }); setBg(p.plan.background_data_url); };
 
   const onBackground = (f: File | undefined) => {
     if (!f) return;
@@ -114,7 +165,8 @@ export default function PlanWorkspace(p: Props) {
   };
 
   // ---- indicateurs
-  const floorArea = (dims.w * dims.h) / 10000;
+  const floorArea = (outline && outline.length >= 6 ? polygonArea(outline) : dims.w * dims.h) / 10000;
+  const salesArea = outline && outline.length >= 6 ? floorArea : p.salesArea;
   const tgs = els.filter((e) => e.kind === "tg");
   const bacs = els.filter((e) => e.kind === "bac");
   const promoArea = [...tgs, ...bacs].reduce((t, e) => t + area(e), 0);
@@ -178,6 +230,24 @@ export default function PlanWorkspace(p: Props) {
               <button className="btn-ghost !px-2 !py-1 text-xs" onClick={duplicate} disabled={!sel}><Copy className="h-3 w-3" />Dupliquer</button>
               <button className="btn-danger !px-2 !py-1 text-xs" onClick={remove} disabled={!sel}><Trash2 className="h-3 w-3" />Supprimer</button>
               <span className="mx-1 h-5 w-px bg-gray-300" />
+              <label className="btn-ghost !px-2 !py-1 text-xs"><FileUp className="h-3 w-3" />Importer un plan DXF<input type="file" accept=".dxf" className="hidden" onChange={(e) => { onDxf(e.target.files?.[0]); e.target.value = ""; }} /></label>
+              {!drawing ? (
+                <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => { setSelected(null); setDrawing([]); }}><PenLine className="h-3 w-3" />Tracer les murs</button>
+              ) : (
+                <>
+                  <button className="btn-primary !px-2 !py-1 text-xs" onClick={finishDrawing} disabled={drawing.length < 6}>Terminer le tracé ({drawing.length / 2} angles)</button>
+                  <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => setDrawing(null)}>Annuler le tracé</button>
+                </>
+              )}
+              {outline && !drawing && (<>
+                <button className="btn-ghost !px-2 !py-1 text-xs" title="Aligne le mur le plus long à l'horizontale" onClick={() => rotate(straightenAngle(outline))}>Redresser</button>
+                <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => rotate(-15)}>↺ 15°</button>
+                <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => rotate(15)}>↻ 15°</button>
+                <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => rotate(90)}>↻ 90°</button>
+                <button className="btn-ghost !px-2 !py-1 text-xs" title="Symétrie haut / bas" onClick={mirror}>Miroir</button>
+              </>)}
+              {outline && !drawing && <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => { setOutline(null); setBgLines([]); setDirty(true); }}><Eraser className="h-3 w-3" />Murs rectangulaires</button>}
+              {els.length > 0 && <button className="btn-danger !px-2 !py-1 text-xs" onClick={() => { if (confirm("Retirer tous les éléments du plan ? (annulable tant que vous n'avez pas enregistré)")) { setEls([]); setSelected(null); setDirty(true); } }}>Vider le mobilier</button>}
               <label className="btn-ghost !px-2 !py-1 text-xs"><Upload className="h-3 w-3" />Fond de plan (image)<input type="file" accept="image/*" className="hidden" onChange={(e) => onBackground(e.target.files?.[0])} /></label>
               {bg && <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => { setBg(null); setDirty(true); }}>Retirer le fond</button>}
               {bg && <input type="range" min={0.1} max={1} step={0.05} value={bgOpacity} onChange={(e) => { setBgOpacity(Number(e.target.value)); setDirty(true); }} title="Opacité du fond" />}
@@ -190,8 +260,11 @@ export default function PlanWorkspace(p: Props) {
           <PlanCanvas
             widthCm={dims.w} heightCm={dims.h} elements={els} universes={uniMap} opsByElement={opsByElement} editable={edit}
             selected={selected} onSelect={setSelected} onChange={change} background={bg} backgroundOpacity={bgOpacity} highlightUniverse={hlUni}
+            outline={outline} bgLines={bgLines} onOutlineChange={(pts) => { setOutline(pts); setDirty(true); }}
+            drawing={drawing} onDrawPoint={(x, y) => setDrawing((d) => (d ? [...d, x, y] : d))}
           />
-          {edit && <p className="mt-1 text-xs text-gray-500">Glissez les éléments pour les déplacer (magnétisme 5 cm), utilisez les poignées pour redimensionner ou pivoter. Pour le circuit client, déplacez les points blancs.</p>}
+          {drawing && <p className="mt-1 rounded bg-orange-50 p-2 text-xs text-orange-800">Tracé des murs : cliquez chaque angle dans l&apos;ordre (magnétisme 5 cm, la longueur s&apos;affiche). Entrée pour terminer, Retour arrière pour supprimer le dernier point, Échap pour annuler.</p>}
+          {edit && <p className="mt-1 text-xs text-gray-500">Glissez les éléments pour les déplacer (magnétisme 5 cm), utilisez les poignées pour redimensionner ou pivoter. Pour le circuit client, déplacez les points blancs. Cliquez sur un mur pour afficher ses angles : glissez-les pour corriger, double-clic sur un angle pour le supprimer, double-clic sur un mur pour en ajouter un.</p>}
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
@@ -276,8 +349,8 @@ export default function PlanWorkspace(p: Props) {
           <div className="card p-4">
             <div className="card-title mb-2"><LayoutGrid className="h-4 w-4 text-pharma-600" />Données POS ({MONTHS[mo - 1].toLowerCase()})</div>
             <dl className="divide-y divide-gray-100 text-sm">
-              <Row icon={<LayoutGrid className="h-4 w-4" />} k="Surface de vente" v={`${num(p.salesArea)} m²`} />
-              <Row icon={<Tag className="h-4 w-4" />} k="Surface promotionnelle" v={`${num(promoArea, 1)} m² (${num((promoArea / Math.max(1, p.salesArea)) * 100, 1)} %)`} />
+              <Row icon={<LayoutGrid className="h-4 w-4" />} k="Surface de vente" v={`${num(salesArea, outline ? 2 : 0)} m²`} />
+              <Row icon={<Tag className="h-4 w-4" />} k="Surface promotionnelle" v={`${num(promoArea, 1)} m² (${num((promoArea / Math.max(1, salesArea)) * 100, 1)} %)`} />
               <Row icon={<ShoppingBasket className="h-4 w-4" />} k="Nombre de TG" v={`${tgs.length}`} />
               <Row icon={<ShoppingCart className="h-4 w-4" />} k="Nombre de bacs" v={`${bacs.length}`} />
               <Row icon={<MoveHorizontal className="h-4 w-4" />} k="Taux de circulation estimé" v={<span className={clsx("chip", circ.c)} title={`${num(freeRatio * 100)} % de surface libre`}>{circ.l}</span>} />

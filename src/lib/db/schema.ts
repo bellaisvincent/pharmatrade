@@ -91,6 +91,10 @@ create table if not exists floor_plans (
   updated_at timestamptz default now()
 );
 
+-- Contour des murs (polygone en cm) et tracés de fond importés (DXF).
+alter table floor_plans add column if not exists outline jsonb;
+alter table floor_plans add column if not exists bg_lines jsonb;
+
 create table if not exists plan_elements (
   id serial primary key,
   pharmacy_id int not null references pharmacies(id) on delete cascade,

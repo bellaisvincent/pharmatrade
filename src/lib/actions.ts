@@ -23,15 +23,17 @@ export async function setPharmacy(id: number) {
 // ---------- Plan 2D ----------
 export async function savePlan(input: {
   width_cm: number; height_cm: number; background_data_url: string | null; background_opacity: number;
+  outline: number[] | null; bg_lines: number[][] | null;
   elements: (Omit<PlanElement, "id"> & { id: number | null })[];
 }) {
   const pid = await pharmacyId();
   const db = await getDb();
   await db.transaction(async (tx) => {
     await tx.query(
-      `insert into floor_plans(pharmacy_id,width_cm,height_cm,background_data_url,background_opacity,updated_at) values ($1,$2,$3,$4,$5,now())
-       on conflict (pharmacy_id) do update set width_cm=$2,height_cm=$3,background_data_url=$4,background_opacity=$5,updated_at=now()`,
-      [pid, Math.round(input.width_cm), Math.round(input.height_cm), input.background_data_url, input.background_opacity]
+      `insert into floor_plans(pharmacy_id,width_cm,height_cm,background_data_url,background_opacity,outline,bg_lines,updated_at) values ($1,$2,$3,$4,$5,$6::text::jsonb,$7::text::jsonb,now())
+       on conflict (pharmacy_id) do update set width_cm=$2,height_cm=$3,background_data_url=$4,background_opacity=$5,outline=$6::text::jsonb,bg_lines=$7::text::jsonb,updated_at=now()`,
+      [pid, Math.round(input.width_cm), Math.round(input.height_cm), input.background_data_url, input.background_opacity,
+       input.outline && input.outline.length >= 6 ? JSON.stringify(input.outline) : null, input.bg_lines?.length ? JSON.stringify(input.bg_lines) : null]
     );
     const keep = input.elements.filter((e) => e.id).map((e) => e.id);
     await tx.query("delete from plan_elements where pharmacy_id=$1 and not (id = any($2::int[]))", [pid, keep]);

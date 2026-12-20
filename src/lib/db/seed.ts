@@ -1,4 +1,5 @@
 import type { Db } from "./index";
+import realPlan from "./plan-voie-romaine.json";
 
 // Données de démonstration (fictives) : 2 pharmacies, ~90 produits, 24 mois de ventes,
 // un plan d'occupation au sol, un plan commercial 2027 et des opérations TG / bacs.
@@ -186,12 +187,12 @@ export async function seedDemo(db: Db) {
     ]);
 
     for (const [i, ph] of [ph1, ph2].entries()) {
-      await seedPharmacy(tx, ph.id, i === 0 ? 1 : 0.7, i === 0 ? 42 : 7);
+      await seedPharmacy(tx, ph.id, i === 0 ? 1 : 0.7, i === 0 ? 42 : 7, i === 0);
     }
   });
 }
 
-async function seedPharmacy(tx: Db, pid: number, scale: number, seed: number) {
+async function seedPharmacy(tx: Db, pid: number, scale: number, seed: number, useRealPlan = false) {
   const rand = rng(seed);
   const uni: Record<string, number> = {};
   for (const [name, color] of UNIVERSES) {
@@ -254,8 +255,7 @@ async function seedPharmacy(tx: Db, pid: number, scale: number, seed: number) {
     await tx.query(`insert into sales(pharmacy_id,product_id,month,quantity,revenue_ht,margin_ht) values ${values}`, chunk.flat());
   }
 
-  // ---- Plan d'occupation au sol (cm). Surface ~ 1400 x 900 = 126 m².
-  await tx.query("insert into floor_plans(pharmacy_id,width_cm,height_cm) values ($1,1400,900)", [pid]);
+  // ---- Plan d'occupation au sol (cm).
   const el = async (kind: string, label: string, x: number, y: number, w: number, h: number, u?: string, extra: Record<string, unknown> = {}) => {
     const [r] = await tx.query<{ id: number }>(
       `insert into plan_elements(pharmacy_id,kind,label,x_cm,y_cm,width_cm,height_cm,universe_id,shelves,points,rotation)
@@ -264,6 +264,29 @@ async function seedPharmacy(tx: Db, pid: number, scale: number, seed: number) {
     );
     return r.id;
   };
+  const tgIds: number[] = [];
+  let tg5 = 0, bac1 = 0, bac2 = 0;
+  if (useRealPlan) {
+    // Plan réel de la pharmacie (relevé DXF) ; mobilier placé provisoirement, à ajuster dans l'éditeur.
+    await tx.query("insert into floor_plans(pharmacy_id,width_cm,height_cm,outline,bg_lines) values ($1,$2,$3,$4::text::jsonb,$5::text::jsonb)", [
+      pid, realPlan.width_cm, realPlan.height_cm, JSON.stringify(realPlan.outline), JSON.stringify(realPlan.bg_lines),
+    ]);
+    await tx.query("update pharmacies set sales_area_m2=88.61 where id=$1", [pid]);
+    await el("lineaire_mural", "Dermatologie", 25, 190, 55, 250, "Dermatologie");
+    await el("lineaire_mural", "Hygiène Corps & Cheveux", 455, 195, 55, 290, "Hygiène corps & cheveux");
+    await el("lineaire_mural", "Bébé / Maman", 140, 12, 180, 50, "Bébé / Maman");
+    await el("lineaire_mural", "Santé naturelle", 325, 12, 180, 50, "Santé naturelle");
+    await el("comptoir", "Ordonnances / Conseil", 1060, 950, 240, 80, "Conseil OTC");
+    const G: [number, number, number, string][] = [[245, 170, 220, "Santé naturelle"], [380, 800, 220, "Dermatologie"], [600, 760, 220, "Bébé / Maman"], [790, 700, 200, "Micronutrition"]];
+    for (const [i, [x, y, h, u]] of G.entries()) {
+      await el("gondole", `Gondole ${i + 1}`, x, y, 90, h, u);
+      tgIds.push(await el("tg", `TG ${i + 1}`, x - 5, y + h + 5, 100, 85, u, { shelves: 4 }));
+    }
+    tg5 = await el("tg", "TG 5", 1110, 1040, 120, 60, "Conseil OTC", { shelves: 3 });
+    bac1 = await el("bac", "Bac 1", 720, 1100, 110, 75);
+    bac2 = await el("bac", "Bac 2", 200, 620, 110, 75);
+  } else {
+  await tx.query("insert into floor_plans(pharmacy_id,width_cm,height_cm) values ($1,1400,900)", [pid]);
   // Linéaires muraux du fond
   await el("lineaire_mural", "Dermatologie", 200, 0, 170, 55, "Dermatologie");
   await el("lineaire_mural", "Hygiène Corps & Cheveux", 375, 0, 170, 55, "Hygiène corps & cheveux");
@@ -284,17 +307,18 @@ async function seedPharmacy(tx: Db, pid: number, scale: number, seed: number) {
   // Gondoles centrales + TG
   const gx = [270, 470, 670, 870];
   const gondUni = ["Santé naturelle", "Dermatologie", "Bébé / Maman", "Micronutrition"];
-  const tgIds: number[] = [];
   for (let i = 0; i < 4; i++) {
     await el("gondole", `Gondole ${i + 1}`, gx[i] + 5, 220, 100, 220, gondUni[i]);
     tgIds.push(await el("tg", `TG ${i + 1}`, gx[i], 445, 110, 95, gondUni[i], { shelves: 4 }));
   }
-  const tg5 = await el("tg", "TG 5", 1000, 185, 130, 70, "Conseil OTC", { shelves: 3 }); // TG comptoir
-  const bac1 = await el("bac", "Bac 1", 320, 630, 120, 85);
-  const bac2 = await el("bac", "Bac 2", 740, 630, 120, 85);
+  tg5 = await el("tg", "TG 5", 1000, 185, 130, 70, "Conseil OTC", { shelves: 3 }); // TG comptoir
+  bac1 = await el("bac", "Bac 1", 320, 630, 120, 85);
+  bac2 = await el("bac", "Bac 2", 740, 630, 120, 85);
   await el("circulation", "Circuit client", 0, 0, 0, 0, undefined, {
     points: [640, 840, 460, 770, 190, 740, 160, 220, 260, 140, 920, 140, 980, 290, 1080, 380, 1080, 560, 990, 760, 860, 790],
   });
+
+  }
 
   // ---- Plan commercial, objectifs, opérations
   await tx.query("insert into commercial_plans(pharmacy_id,year,strategy,tg_per_month,bacs_per_month) values ($1,2026,'equilibree',4,2),($1,2027,'equilibree',4,2)", [pid]);
