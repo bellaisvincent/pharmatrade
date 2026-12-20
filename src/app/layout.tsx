@@ -6,6 +6,7 @@ import TopNav from "@/components/TopNav";
 export const metadata: Metadata = {
   title: "Pharma Trade – Trade marketing & merchandising officinal",
   description: "Pilotage commercial officinal : plan d'occupation au sol, opérations TG et bacs, plan commercial et catalogue.",
+  icons: { icon: "/icon.png" },
 };
 export const dynamic = "force-dynamic";
 

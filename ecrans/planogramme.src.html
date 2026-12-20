@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperçu – Planogramme</title>
+<style>
+:root{color-scheme:light;--g9:#0c3f28;--g8:#0f4d30;--g7:#11613a;--g6:#157a46;--g5:#23985a;--g1:#d8f2e1;--g0:#effaf3;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f2f4f3;--hi:#15803d;--mid:#6b7280;--lo:#d97706;--dead:#b91c1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+header{background:linear-gradient(90deg,var(--g8),var(--g7));color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;height:56px;position:sticky;top:0;z-index:20}
+.logo{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--g5);font-style:normal;font-size:22px;line-height:1}
+header nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+header nav a{color:#fff;opacity:.85;padding:8px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;font-size:14px}
+header nav a.on{background:#fff;color:var(--g8);opacity:1;font-weight:600}
+nav a.off{opacity:.45;cursor:default}
+.ph{font-size:13px;border:1px solid #ffffff80;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px}
+.title{background:var(--g8);color:#fff;border-radius:12px 12px 28px 12px;padding:8px 16px;font-weight:700;font-size:18px;line-height:1.2}
+.title small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.grow{flex:1}
+select.ray{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-height:42px}
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);min-height:36px}
+.seg button.on{background:var(--g6);color:#fff;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;padding:0 16px 16px}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #0000000d}
+.gwrap{padding:14px;overflow-x:auto}
+.gondola{min-width:760px;max-width:980px;margin:0 auto;background:linear-gradient(#fafafa,#eef0f1);border:1px solid #d1d5db;border-radius:6px;padding:0 10px 10px;position:relative}
+.fronton{background:var(--g8);color:#fff;text-align:center;font-weight:800;letter-spacing:.06em;padding:10px;margin:0 -10px 6px;border-radius:6px 6px 0 0;font-size:18px}
+.shelf{position:relative;margin-top:8px}
+.prods{display:flex;align-items:flex-end;height:92px;padding:0 2px;gap:0}
+.grp{display:flex;align-items:flex-end;height:100%;position:relative;cursor:pointer;border-radius:4px;transition:opacity .15s}
+.grp:hover{outline:2px solid #111827;outline-offset:1px;z-index:2}
+.grp.sel{outline:3px solid #f97316;outline-offset:2px;z-index:3}
+.grp.dim{opacity:.18}
+.fc{width:var(--fw);margin-right:1px;border-radius:3px 3px 1px 1px;background:var(--pc);color:var(--tc);position:relative;overflow:hidden;box-shadow:inset 0 -6px 0 #0000001a,inset 0 0 0 1px #00000014;display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.fc b{font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;transform:scale(var(--ts,1));line-height:1.1;text-align:center}
+.fc i{display:block;width:70%;height:5px;border-radius:2px;background:var(--ac);margin-top:4px;opacity:.85}
+.fc u{text-decoration:none;font-size:7.5px;opacity:.85;margin-top:3px;white-space:nowrap}
+.ov{position:absolute;inset:0;pointer-events:none;border-radius:3px}
+.badge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;font-size:10.5px;font-weight:800;padding:0 5px;border:1.5px solid currentColor;white-space:nowrap;line-height:15px;pointer-events:none}
+.tablette{height:14px;background:linear-gradient(#cfd4d8,#aeb4ba);border-radius:2px;margin-top:-1px;position:relative}
+.strip{display:flex;justify-content:space-around;background:var(--g7);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:3px 0;text-transform:uppercase}
+.lvl{position:absolute;right:8px;bottom:21px;font-size:10px;font-weight:700;color:#374151;white-space:nowrap;line-height:14px}
+.full{position:absolute;right:8px;top:2px;font-size:11.5px;font-weight:700;color:#b91c1c;background:#fff;border:1px solid #fca5a5;border-radius:6px;padding:1px 6px}
+.socle{height:26px;background:#3f4448;margin:8px -10px -10px;border-radius:0 0 6px 6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:10px 14px 14px;font-size:12.5px;align-items:center}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend em{width:16px;height:12px;border-radius:3px;display:inline-block}
+.ramp{width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#eef6f1,#9dd5b2,#2a8f58,#0c3f28)}
+aside{display:flex;flex-direction:column;gap:12px}
+.sec{padding:14px}.sec h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpis.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi{background:var(--g0);border-radius:10px;padding:8px 10px}.kpi b{display:block;font-size:17px;color:var(--g8)}.kpi span{font-size:12px;color:var(--mut)}
+.dist{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0}
+.dist i{display:block;height:100%}
+.dl{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px}.dl span{display:flex;align-items:center;gap:5px}.dl em{width:10px;height:10px;border-radius:50%}
+.todo{display:flex;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;cursor:pointer;background:#fff;width:100%;text-align:left;font:inherit;color:inherit}
+.todo:hover{border-color:var(--g5)}
+.todo .ic{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.todo .t{font-weight:600;font-size:13.5px;display:block}.todo .s{font-size:12.5px;color:var(--mut);display:block}
+.phead{display:flex;gap:12px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
+.phead .sw{flex:none;width:44px;height:58px;border-radius:5px;background:var(--pc);color:var(--tc);display:grid;place-items:center;font-size:9px;font-weight:800;box-shadow:inset 0 -6px 0 #0000001a;text-align:center;padding:2px;overflow:hidden}
+.phead b{font-size:16px;line-height:1.25;display:block}.phead small{font-size:12.5px;color:var(--mut)}
+.phead .x{margin-left:auto;border:0;background:#f3f4f6;width:36px;height:36px;border-radius:9px;font-size:20px;cursor:pointer;flex:none;align-self:flex-start}
+.pbody{padding:14px;display:flex;flex-direction:column;gap:12px}
+.rot{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;border:1.5px solid currentColor;align-self:flex-start}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl td{padding:4px 0;border-bottom:1px solid #f3f4f6}.tbl td:last-child{text-align:right;font-weight:600}
+.mbars{display:flex;align-items:flex-end;gap:3px;height:80px;border-bottom:1px solid #d1d5db;position:relative}
+.mbars i{flex:1;background:var(--g6);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.mbars i:hover{background:var(--g8)}
+.mlab{display:flex;gap:3px}.mlab span{flex:1;text-align:center;font-size:10.5px;color:var(--mut)}
+.mtip{position:absolute;top:-24px;background:#111827;color:#fff;font-size:11.5px;border-radius:6px;padding:2px 7px;white-space:nowrap;transform:translateX(-50%);pointer-events:none;opacity:0}
+.reco{border-radius:10px;padding:9px 11px;font-size:13px;display:flex;gap:8px}
+.reco.hi{background:#f0fdf4;color:#14532d}.reco.lo{background:#fffbeb;color:#78350f}.reco.dead{background:#fef2f2;color:#7f1d1d}.reco.mid{background:#f3f4f6;color:#374151}
+.fac{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.fac button{width:38px;height:38px;border-radius:9px;border:1px solid var(--g5);background:#fff;color:var(--g7);font-size:20px;cursor:pointer}
+.fac b{font-size:18px;min-width:24px;text-align:center}
+.hint{font-size:12.5px;color:var(--mut);margin:0}
+.gain{display:flex;align-items:baseline;justify-content:space-between;background:var(--g0);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.gain b{font-size:22px;color:var(--g8)}.gain span{font-size:12.5px;color:var(--mut)}
+.cf{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.cf button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;min-height:30px;display:flex;align-items:center;gap:5px}
+.cf button.on{border-color:var(--g6);box-shadow:inset 0 0 0 1px var(--g6);font-weight:600}
+.cs{border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:11px;padding:10px 11px;margin-bottom:9px;background:#fff}
+.cs.hl{box-shadow:0 0 0 2px #f97316}
+.cs .ty{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--cc);display:flex;align-items:center;gap:5px}
+.cs .t{font-weight:700;font-size:14px;margin-top:2px}
+.cs .w{font-size:12.8px;color:#4b5563;margin-top:3px}
+.cs .ft{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cs .g{font-size:12.5px;font-weight:700;color:var(--g7);margin-right:auto}
+.cs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;min-height:32px}
+.cs button.ap{background:var(--g6);border-color:var(--g6);color:#fff;font-weight:600}
+.done{font-size:12.5px;color:var(--mut);margin-top:6px}
+.tip{position:fixed;pointer-events:none;background:#111827;color:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.4;max-width:240px;opacity:0;z-index:30}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g8);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;z-index:60;max-width:92vw}
+@media(max-width:700px){.toast{bottom:84px}}
+.note{font-size:12px;color:var(--mut);padding:0 16px 16px}
+@media(prefers-reduced-motion:reduce){.grp,.toast{transition:none}}
+.chk .ph{position:relative;border-radius:10px;overflow:hidden;background:#f3f4f6;cursor:zoom-in}
+.chk .ph img{display:block;width:100%;max-height:260px;object-fit:cover;object-position:top}
+.chk .ph span{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font-size:12px;border-radius:6px;padding:2px 7px}
+.chk .up{border:2px dashed var(--g5);border-radius:12px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.chk .up p{margin:0;font-size:13.5px;color:var(--mut)}
+.chk .bt{font:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:42px;border:1px solid var(--g6);background:var(--g6);color:#fff}
+.chk .bt.gh{background:#fff;color:var(--g7)}
+.chk .scan{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 0;color:var(--mut);font-size:14px}
+.chk .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--g1);border-top-color:var(--g6);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chk .score{display:flex;align-items:center;gap:12px;margin:12px 0}
+.chk .score b{font-size:30px;color:var(--g8)}.chk .score span{font-size:13px;color:var(--mut)}
+.chk .ec{border:1px solid var(--line);border-left:4px solid var(--ec);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13.5px}
+.chk .ec .ty{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ec)}
+.chk .ec .w{color:#374151;margin:2px 0 6px}
+.chk .ec .ft{display:flex;gap:6px;flex-wrap:wrap}
+.chk .ec button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;min-height:32px}
+.chk .ec button.ok{border-color:#86efac;color:#15803d;font-weight:700}
+.chk .ec.done{opacity:.55}.chk .ec.done .w{text-decoration:line-through}
+.zoom{position:fixed;inset:0;background:#000c;z-index:70;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.zoom.open{display:flex}.zoom img{max-width:100%;max-height:100%;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.chk .spin{animation:none}}
+</style></head><body>
+__HEADER__
+<div class="bar">
+  <a class="btn2" href="plan.html" style="text-decoration:none;border:1px solid var(--g5);color:var(--g7);background:#fff;border-radius:10px;padding:9px 12px;font-weight:600;font-size:13.5px">‹ Plan POS</a><div class="title">Planogramme<small id="rsub">Ordonnances / Conseil · Voies respiratoires</small></div>
+  <select class="ray" id="ray" aria-label="Choisir le rayon"><option value="resp">Ordonnances / Conseil · Voies respiratoires</option><option value="pp">Petits prix (1 € et 2 €)</option><option disabled>Dermato (à créer)</option><option disabled>Santé naturelle (à créer)</option><option disabled>Vitamines (à créer)</option><option disabled>Hygiène dentaire (à créer)</option><option disabled>Bébé / Maman (à créer)</option></select>
+  <div class="grow"></div>
+  <div class="seg" id="modes"><button data-m="ray" class="on">Vue rayon</button><button data-m="rot">Rotation</button><button data-m="mrg">Rentabilité</button><button data-m="stk">Stock</button><button data-m="cons">Conseils</button><button data-m="chk">📷 Contrôle photo</button></div>
+</div>
+<div class="wrap">
+  <div class="card"><div class="gwrap"><div class="gondola" id="gond"></div></div><div class="legend" id="legend"></div></div>
+  <aside id="side"></aside>
+</div>
+<p class="note">Aperçu de démonstration : rayon reconstitué d'après ta photo, chiffres de vente fictifs. Dans l'appli, ils viendront des imports Winpharma. Rien n'est enregistré.</p>
+<div class="zoom" id="zoom"><img alt="Photo du rayon"></div>
+<div class="tip" id="tip"></div><div class="toast" id="toast"></div>
+__BNAV__
+<script>
+{
+const PT=window.__PT__||null,PTD=(PT&&PT.docs)||{};
+const ptLast={},ptGet={};
+function ptSave(k,v){if(!PT)return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
+function ptWatch(k,fn){if(!PT)return;ptGet[k]=fn;if(PTD[k]!==undefined)ptLast[k]=JSON.stringify(PTD[k])}
+function ptFlush(){for(const k in ptGet)try{ptSave(k,ptGet[k]())}catch(e){}}
+if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
+const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
+// marque : [couleur, texte, accent]
+const BR={Colgate:["#d71920","#ffffff","#ffffff"],Elina:["#ffffff","#0e7490","#14b8a6"],Marvitamed:["#e8f5e9","#2e7d32","#66bb6a"],"SR Cosmetics":["#111111","#f9a8d4","#be185d"],Lippenbalsam:["#f97316","#ffffff","#fde047"],"Nail Clipper":["#e5e7eb","#111827","#6b7280"],Bella:["#ede9fe","#6d28d9","#a78bfa"],Nivea:["#0a2a6b","#ffffff","#ffffff"],Lovren:["#111111","#ffffff","#d4d4d4"],Strepsils:["#fdf6e3","#1f2937","#f5b700"],Drill:["#ffffff","#c1121f","#c1121f"],Humex:["#1d3f8f","#ffffff","#e63946"],Colludol:["#c62828","#ffffff","#ffd166"],Lysopaïne:["#f6d43a","#7a1c1c","#d62828"],Maxilase:["#ffffff","#1d4ed8","#1d4ed8"],Hexaspray:["#1e88e5","#ffffff","#ffffff"],Phytoxil:["#eef7e6","#2e7d32","#7cb342"],Propolis:["#4a2c1a","#ffd166","#ffb703"],Toplexil:["#f5a623","#ffffff","#ffffff"],Bronchokod:["#e6f4fb","#0277bd","#4fb3d9"],Grintuss:["#e3f2fd","#1565c0","#fbc02d"],Exomuc:["#fde3cf","#c2410c","#f97316"],Mucomyst:["#e3f0fb","#1e5fa8","#2a7ab8"],Stodal:["#fff3e0","#e8762c","#e8762c"],Drosetux:["#fff1eb","#d9480f","#e05b2b"],Vicks:["#1c7a4c","#ffffff","#a3e635"],Actisoufre:["#e0f2f1","#00796b","#26a69a"],Fervex:["#5b2a86","#ffffff","#f472b6"],Actifed:["#2357b4","#ffffff","#93c5fd"],L52:["#9ccc65","#1b5e20","#ffffff"],Coryzalia:["#fff8e1","#b28704","#e8b923"],Oscillococcinum:["#ffffff","#b45309","#facc15"],Alairgix:["#f1f8e9","#558b2f","#9ccc65"],Zyrtecset:["#e6ee9c","#33691e","#2e7d32"],Rhinallergy:["#ffffff","#2e7d32","#43a047"],Physiomer:["#e3f2fd","#0d47a1","#2b8fd6"],Stérimar:["#1565c0","#ffffff","#90caf9"],Prorhinel:["#fce4ec","#ad1457","#f48fb1"],Actirub:["#6a1b9a","#ffffff","#ce93d8"],Pranarôm:["#ffffff","#1b5e20","#2e7d32"]};
+// [libellé court, marque, facings, prix TTC, rotation mensuelle (unités), taux de marge sur PV HT, stock, saison(h=hiver,a=allergie)]
+const SH_RESP=[
+ {seg:["Maux de gorge","Maux de gorge"],lv:"",p:[["Miel citron 24 past.","Strepsils",3,7.9,46,.34,40,"h"],["Fraise sans sucre","Strepsils",2,7.9,18,.34,22,"h"],["Lidocaïne 24 past.","Strepsils",2,8.5,21,.32,8,"h"],["Miel rosat","Drill",3,6.9,29,.36,34,"h"],["Citron menthe","Drill",2,6.9,6,.36,30,"h"],["Mal de gorge","Humex",2,6.5,4,.31,26,"h"],["Spray buccal","Colludol",2,7.2,9,.33,12,"h"]]},
+ {seg:["Maux de gorge","Maux de gorge"],lv:"",p:[["Spray propolis","Propolis",2,11.9,3,.47,14,"h"],["Spray gorge","Phytoxil",2,9.9,12,.44,16,"h"],["Pastilles 36","Lysopaïne",4,6.9,52,.33,30,"h"],["Ambroxol","Lysopaïne",3,7.5,24,.33,6,"h"],["Comprimés","Maxilase",3,6.5,27,.31,36,"h"],["Spray nasal","Hexaspray",2,7.2,5,.32,18,"h"]]},
+ {seg:["Toux","Toux"],lv:"Hauteur des yeux",p:[["Sirop toux sèche","Phytoxil",5,10.9,38,.45,44,"h"],["Sirop 150 ml","Toplexil",4,8.9,22,.32,30,"h"],["Sans sucre","Bronchokod",4,7.9,17,.34,28,"h"],["Toux sèche","Humex",3,7.5,8,.31,27,"h"]]},
+ {seg:["Toux","Toux"],lv:"Hauteur des yeux",p:[["Pédiatrique","Grintuss",4,10.5,26,.43,22,"h"],["Adulte","Grintuss",2,10.5,11,.43,14,"h"],["Sirop","Exomuc",3,6.9,10,.32,24,"h"],["Sachets","Mucomyst",2,5.9,2,.30,20,"h"],["Sirop","Stodal",4,8.5,31,.38,10,"h"],["Sirop","Drosetux",2,7.9,5,.35,18,"h"]]},
+ {seg:["Rhume","Rhume"],lv:"Hauteur des mains",p:[["VapoRub 50 g","Vicks",2,8.9,14,.37,16,"h"],["Gélules","Actisoufre",1,9.5,1,.36,12,"h"],["Adultes 8 sachets","Fervex",3,7.9,41,.32,12,"h"],["Rhume jour nuit","Actifed",3,8.5,33,.31,24,"h"],["Rhume","Humex",3,7.9,36,.31,9,"h"],["Comprimés","L52",2,9.9,7,.45,18,"h"],["Comprimés","Coryzalia",2,8.5,9,.46,16,"h"],["30 doses","Oscillococcinum",3,19.9,22,.39,26,"h"]]},
+ {seg:["Hygiène nasale","Allergie"],lv:"",p:[["Bébé 100 ml","Stérimar",2,9.5,13,.40,14,"n"],["Baume","Actirub",2,8.9,3,.42,15,"h"],["Kids","Physiomer",2,10.9,15,.41,12,"n"],["Comprimés","Alairgix",3,6.9,16,.33,30,"a"],["Comprimés 7","Zyrtecset",4,7.9,34,.31,38,"a"],["Allergie","Humex",3,7.5,9,.31,24,"a"],["Spray","Rhinallergy",2,9.9,2,.44,16,"a"]]},
+ {seg:["Hygiène nasale","Hygiène nasale"],lv:"Niveau sol",p:[["Normal 135 ml","Physiomer",5,11.5,44,.41,26,"n"],["Isotonique","Stérimar",3,9.5,21,.40,22,"n"],["Spray","Prorhinel",4,8.9,19,.39,30,"n"],["Hypertonique","Physiomer",2,11.5,12,.41,8,"n"],["Spray nasal","Pranarôm",2,13.9,4,.48,15,"n"]]}];
+const SH_PP=[
+ {seg:["1 € seulement","1 € seulement"],lv:"",p:[["Brosse à dents","Colgate",9,1,46,.58,60,"f",4.5,"Bucco-dentaire"],["Brosse à dents voyage","Elina",4,1,9,.62,40,"f",5.5,"Bucco-dentaire"],["Dentifrice voyage 20 ml","Marvitamed",6,1,22,.6,30,"f",4,"Bucco-dentaire"]]},
+ {seg:["1 € seulement","1 € seulement"],lv:"Hauteur des yeux",p:[["Rouge à lèvres","SR Cosmetics",14,1,18,.66,70,"f",2.8,"Maquillage"],["Stick lèvres","SR Cosmetics",12,1,7,.66,65,"f",2.8,"Maquillage"]]},
+ {seg:["1 € seulement","1 € seulement"],lv:"Hauteur des yeux",p:[["Baume lèvres","Lippenbalsam",2,1,12,.6,20,"h",3,"Soins"],["Coupe-ongles","Nail Clipper",2,1,1,.7,25,"f",5,"Accessoires"],["Cotons-tiges 100","Elina",5,1,34,.55,40,"f",5,"Coton"],["Disques à démaquiller","Bella",3,1,15,.52,30,"f",7,"Coton"],["Lait démaquillant","Elina",1,1,3,.6,14,"f",6,"Soins"],["Crème mains 75 ml","Elina",3,1,19,.6,24,"h",4.5,"Soins"]]},
+ {seg:["2 € seulement","2 € seulement"],lv:"",p:[["Eau de toilette homme","Elina",8,2,6,.65,60,"f",4,"Parfums"],["Eau de toilette femme","Elina",10,2,11,.65,70,"f",4,"Parfums"]]},
+ {seg:["2 € seulement","2 € seulement"],lv:"",p:[["Déodorant spray","Elina",4,2,24,.55,30,"f",5.5,"Déodorants"],["Déo Men","Nivea",1,2,15,.35,8,"f",5.5,"Déodorants"],["Déodorant bille","Elina",4,2,9,.55,30,"f",4.5,"Déodorants"],["Cotons-tiges boîte","Elina",3,2,8,.5,20,"f",6,"Coton"],["Éponge visage","Elina",1,2,1,.7,12,"f",8,"Accessoires"],["Limes à ongles","Elina",3,2,10,.7,30,"f",4,"Accessoires"]]},
+ {seg:["2 € seulement","2 € seulement"],lv:"Hauteur des mains",p:[["Crème corps 200 ml","Elina",5,2,21,.55,30,"h",8,"Soins"],["Crème Nivea 30 ml","Nivea",3,2,26,.38,10,"h",6,"Soins"],["Vernis à ongles","SR Cosmetics",8,2,4,.68,48,"f",3,"Maquillage"]]},
+ {seg:["2 € seulement","2 € seulement"],lv:"Niveau sol",p:[["Brosse à cheveux","Elina",3,2,7,.6,18,"f",7,"Cheveux"],["Pinces à cheveux","Elina",2,2,3,.65,16,"f",6,"Cheveux"],["Fleur de douche","Elina",3,2,11,.62,20,"f",7,"Bain"],["Brosses à dents x6","Elina",1,2,2,.6,10,"f",9,"Bucco-dentaire"],["Lingettes démaquillantes","Lovren",1,2,5,.45,9,"f",10,"Soins"]]}
+];
+const RAY={resp:{title:"VOIES RESPIRATOIRES",sub:"Ordonnances / Conseil · Voies respiratoires",shelf:133,face:7,eye:[2,3],tva:1.1,fr:"#0f4d30",ft:"#fff",strip:"#11613a",st:"#fff",sh:SH_RESP},
+ pp:{title:"LES PETITS PRIX",sub:"Petits prix · 1 € et 2 €",shelf:90,face:5,eye:[1,2],tva:1.2,fr:"#e9f542",ft:"#1f2937",strip:"#e9f542",st:"#1f2937",sh:SH_PP}};
+if(PT&&PTD.planos)for(const k in PTD.planos)if(RAY[k]&&Array.isArray(PTD.planos[k])&&PTD.planos[k].length)RAY[k].sh=PTD.planos[k];
+let RK="resp",SH=SH_RESP;
+let SHELF_CM=133,FACE_CM=7,TVA=1.1;
+const SEAS={f:[1,1,1,1,1,1,1,1,1,1,1,1],h:[1.5,1.35,1.05,.7,.5,.4,.35,.4,.75,1.05,1.35,1.55],a:[.4,.5,1.1,1.8,1.9,1.5,.9,.7,.8,.6,.4,.4],n:[1.3,1.2,1,.9,.8,.7,.7,.7,.9,1.1,1.3,1.4]};
+const ML=["J","F","M","A","M","J","J","A","S","O","N","D"],MF=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+let P=[],id=0,sorted=[],med=1;
+const pf=p=>p.rot/p.f;
+const pw=p=>p.w||FACE_CM;
+function build(){P=[];id=0;
+SH.forEach((s,si)=>s.p.forEach(([n,b,f,ttc,rot,tm,stk,se,w,g])=>{const ht=ttc/TVA;const pa=ht*(1-tm);const m12=SEAS[se].map(k=>Math.round(rot/1.0*k*.85));const u12=m12.reduce((a,c)=>a+c,0);
+ P.push({id:++id,sh:si,n,b,f,ttc,ht,pa,tm,stk,se,w,g,m12,u12,ca:u12*ht,mg:u12*(ht-pa),rot:rot,ean:"340"+String(1000000000+id*7919).slice(0,10)})}));
+sorted=[...P].map(pf).sort((a,b)=>a-b);med=sorted[Math.floor(sorted.length/2)]}
+function rclass(p){const r=pf(p);if(p.rot<4)return"dead";if(r<med*.5)return"lo";if(r>med*1.6)return"hi";return"mid"}
+const RC={hi:["Forte rotation","▲","var(--hi)","#15803d"],mid:["Rotation normale","●","var(--mid)","#6b7280"],lo:["Faible rotation","▼","var(--lo)","#d97706"],dead:["Quasi dormante","✕","var(--dead)","#b91c1c"]};
+const cover=p=>p.stk/Math.max(.1,p.rot); // mois de stock
+let focusIds=null,showAll=false;let mode="ray",sel=null,cfilt=null,hl=null;const ignored=new Set();let applied=[];
+let EYE=[2,3];
+function segOf(p){return p.g||(p.sh<=1?"Maux de gorge":p.sh<=3?"Toux":p.sh===4?"Rhume":p.sh===5&&p.se==="a"?"Allergie":"Hygiène nasale")}
+const mpfOf=p=>p.mg/12/p.f; // marge mensuelle par facing
+const unitMg=p=>p.ht-p.pa;
+const nm=p=>p.b+" "+p.n;
+const CT={dev:["Développer les facings","▲","#15803d"],red:["Réduire les facings","▼","#d97706"],cons:["Pousser au conseil","★","#2563eb"],deref:["Questionner le référencement","✕","#b91c1c"],place:["Changer de niveau","⇅","#7e22ce"],stock:["Stock","!","#b91c1c"],seg:["Équilibre des segments","▦","#0f766e"]};
+function conseils(){const L=[];const on=P.filter(p=>p.f>0);const avgTm=on.reduce((t,p)=>t+p.tm,0)/on.length;
+ const hi=on.filter(p=>rclass(p)==="hi").sort((a,b)=>pf(b)-pf(a));
+ const donors=on.filter(p=>p.f>1&&(rclass(p)==="lo"||rclass(p)==="dead")).sort((a,b)=>mpfOf(a)-mpfOf(b));const usedD=new Set();
+ for(const h of hi){const d=donors.find(x=>!usedD.has(x.id)&&x.sh===h.sh)||donors.find(x=>!usedD.has(x.id));
+  const g=Math.round((mpfOf(h)*.6-(d?mpfOf(d):0))*12);
+  if(d){usedD.add(d.id);L.push({k:"dev-"+h.id,ty:"dev",pids:[h.id,d.id],t:`${nm(h)} : passer de ${h.f} à ${h.f+1} facings`,w:`${num(pf(h))} ventes par facing et par mois, ${num(pf(h)/med)} fois la médiane du rayon${cover(h)<.6?", et le rayon se vide avant le réassort":""}. Prenez la place sur ${nm(d)} (${d.rot} ventes/mois pour ${d.f} facings)${d.sh!==h.sh?", en décalant les produits de l'étagère":""}.`,gain:g,act:()=>{h.f++;d.f--},al:"Appliquer"})}
+  else L.push({k:"dev-"+h.id,ty:"dev",pids:[h.id],t:`${nm(h)} : ajouter un facing`,w:`${num(pf(h))} ventes par facing et par mois. Pas de référence faible à réduire sur ce rayon : envisagez un linéaire en plus.`,gain:Math.round(mpfOf(h)*.6*12),act:()=>{h.f++},al:"Appliquer"})}
+ for(const p of on.filter(p=>rclass(p)==="lo"&&p.f>=3&&!usedD.has(p.id)))L.push({k:"red-"+p.id,ty:"red",pids:[p.id],t:`${nm(p)} : réduire de ${p.f} à ${p.f-1} facings`,w:`${num(pf(p))} vente par facing et par mois, deux fois moins que la médiane. ${num(pw(p),pw(p)%1?1:0)} cm libérés pour une référence qui tourne.`,gain:Math.round(Math.max(0,(med*unitMg(p)*.5)-mpfOf(p)*.15)*12),act:()=>{p.f--},al:"Appliquer"});
+ for(const p of on.filter(p=>rclass(p)==="dead")){
+  const best=on.filter(x=>segOf(x)===segOf(p)&&x!==p).sort((a,b)=>b.rot-a.rot)[0];
+  if(p.tm>=avgTm+.06)L.push({k:"cons-"+p.id,ty:"cons",pids:[p.id],t:`${nm(p)} : à recommander au comptoir`,w:`Seulement ${p.rot} vente${p.rot>1?"s":""} par mois, mais ${Math.round(p.tm*100)} % de marque contre ${Math.round(avgTm*100)} % en moyenne sur le rayon. Proposez-le en complément de ${best?nm(best):"la meilleure vente du segment"}, et gardez 1 facing.`,gain:Math.round(6*unitMg(p)*12),act:p.f>1?()=>{p.f=1}:null,al:"Garder 1 facing"});
+  else L.push({k:"deref-"+p.id,ty:"deref",pids:[p.id],t:`${nm(p)} : continuer à le référencer ?`,w:`${p.rot} vente${p.rot>1?"s":""} par mois, ${eur(p.mg)} de marge sur 12 mois et ${p.stk} unités en stock (${num(cover(p))} mois). ${best?`Dans le même segment, ${nm(best)} fait ${best.rot} ventes par mois.`:""} Écoulez le stock en bac déstockage puis déréférencez.`,gain:Math.round(med*.8*unitMg(best||p)*12*p.f),act:()=>{p.f=0},al:"Retirer du rayon"})}
+ for(const p of on.filter(p=>p.tm>=avgTm+.06&&rclass(p)==="mid"))L.push({k:"cons2-"+p.id,ty:"cons",pids:[p.id],t:`${nm(p)} : pousser au conseil`,w:`${Math.round(p.tm*100)} % de marque (moyenne du rayon ${Math.round(avgTm*100)} %), soit ${eur(unitMg(p),2)} par unité. Chaque vente conseillée à la place d'un générique de marque rapporte plus : briefez l'équipe et ajoutez un stop-rayon.`,gain:Math.round(p.rot*.2*unitMg(p)*12),act:null});
+ const up=on.filter(p=>!EYE.includes(p.sh)&&p.tm>=avgTm+.06&&rclass(p)!=="dead").sort((a,b)=>b.tm-a.tm);
+ const down=on.filter(p=>EYE.includes(p.sh)&&p.tm<=avgTm-.04&&rclass(p)==="mid").sort((a,b)=>a.tm-b.tm);
+ up.slice(0,2).forEach((u,i)=>{const d=down[i];L.push({k:"place-"+u.id,ty:"place",pids:d?[u.id,d.id]:[u.id],t:d?`Échanger ${nm(u)} et ${nm(d)}`:`${nm(u)} : monter à hauteur des yeux`,w:`${nm(u)} fait ${Math.round(u.tm*100)} % de marque mais se trouve ${SH[u.sh].lv?SH[u.sh].lv.toLowerCase():"hors de la zone chaude"}.${d?` ${nm(d)} occupe la hauteur des yeux avec ${Math.round(d.tm*100)} % de marque.`:""} La hauteur des yeux vend en général 20 à 30 % de plus.`,gain:Math.round((u.rot*.25*unitMg(u)-(d?d.rot*.1*unitMg(d):0))*12),act:d?()=>{const s=u.sh;u.sh=d.sh;d.sh=s}:null,al:"Échanger"})});
+ const has=(id,...t)=>L.some(c=>c.pids[0]===id&&t.includes(c.ty));
+ for(const p of on.filter(p=>cover(p)<.5&&!has(p.id,"dev")))L.push({k:"stock-"+p.id,ty:"stock",pids:[p.id],t:`${nm(p)} : rupture probable`,w:`${p.stk} unités en stock pour ${p.rot} ventes par mois (${Math.round(cover(p)*30)} jours). Commandez au moins ${Math.ceil(p.rot*1.2-p.stk)} unités.`,gain:Math.round(Math.max(0,p.rot-p.stk)*unitMg(p)),act:()=>{p.stk=Math.ceil(p.rot*1.2)},al:"Marquer commandé"});
+ for(const p of on.filter(p=>cover(p)>4&&rclass(p)!=="hi"&&!has(p.id,"deref","cons")))L.push({k:"stock2-"+p.id,ty:"stock",pids:[p.id],t:`${nm(p)} : surstock`,w:`${p.stk} unités pour ${p.rot} ventes par mois, soit ${num(cover(p))} mois de stock. Suspendez les commandes${p.tm>=.4?"":", ou passez-en une partie en bac"}.`,gain:0,act:null});
+ const segs={};on.forEach(p=>{const g=segOf(p);segs[g]=segs[g]||{lin:0,mg:0};segs[g].lin+=p.f;segs[g].mg+=p.mg});
+ const T={lin:on.reduce((t,p)=>t+p.f,0),mg:on.reduce((t,p)=>t+p.mg,0)};
+ for(const [g,v] of Object.entries(segs)){const sl=v.lin/T.lin,sm=v.mg/T.mg;if(Math.abs(sl-sm)>.04)L.push({k:"seg-"+g,ty:"seg",pids:on.filter(p=>segOf(p)===g).map(p=>p.id),t:`${g} : ${sl>sm?"trop":"pas assez"} de linéaire`,w:`${Math.round(sl*100)} % du linéaire pour ${Math.round(sm*100)} % de la marge du rayon. ${sl>sm?"Réduisez les facings les plus faibles de ce segment au profit des segments plus rentables.":"Donnez-lui de la place en priorité quand vous libérez des facings."}`,gain:Math.round(Math.abs(sl-sm)*T.mg*.15),act:null})}
+ return L.filter(c=>!ignored.has(c.k)).sort((a,b)=>b.gain-a.gain)}
+function consCard(c){const [n,ic,col]=CT[c.ty];return`<div class="cs${hl===c.k?" hl":""}" style="--cc:${col}" data-ck="${esc(c.k)}"><div class="ty">${ic} ${n}</div><div class="t">${esc(c.t)}</div><div class="w">${esc(c.w)}</div><div class="ft"><span class="g">${c.gain>0?"+"+eur(c.gain)+" de marge / an estimés":""}</span><button data-see="${esc(c.k)}">Voir</button>${c.act?`<button class="ap" data-ap="${esc(c.k)}">${esc(c.al)}</button>`:""}<button data-ig="${esc(c.k)}" aria-label="Ignorer ce conseil">Ignorer</button></div></div>`}
+const $=i=>document.getElementById(i);
+const eur=(n,d=0)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+const num=(n,d=1)=>n.toFixed(d).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(s){const t=$("toast");t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,3000)}
+const mpf=()=>Math.max(...P.map(p=>p.mg/12/p.f));
+function seqColor(t){const s=[[238,246,241],[157,213,178],[42,143,88],[12,63,40]];t=Math.max(0,Math.min(1,t));const q=t*3,i=Math.min(2,Math.floor(q)),f=q-i;return`rgb(${s[i].map((a,j)=>Math.round(a+(s[i+1][j]-a)*f))})`}
+// ---------- contrôle photo : la photo du rayon comparée au planogramme ----------
+const PHOTO={resp:"__PH_RESP__",pp:"__PH_PP__"};
+const ET={rup:["Rupture","#b91c1c","Emplacement vide sur la photo"],fac:["Facings différents","#d97706",""],pla:["Mal placée","#7e22ce",""],pri:["Étiquette prix absente","#2563eb",""],int:["Produit non prévu","#0f766e",""]};
+const CHKS={};// par rayon : {img, state:"idle|scan|done", ecarts:[]}
+function chk(){return CHKS[RK]||(CHKS[RK]={img:null,state:"idle",ecarts:[]})}
+function analyse(){const C=chk();const on=P.filter(p=>p.f>0);const by=f=>[...on].sort(f);const used=new Set();const take=(L,n)=>L.filter(p=>!used.has(p.id)).slice(0,n).map(p=>{used.add(p.id);return p});
+ const E=[];
+ take(by((a,b)=>cover(a)-cover(b)),2).forEach(p=>E.push({ty:"rup",pid:p.id,w:`${nm(p)} : ${p.f>1?`${Math.max(1,p.f-1)} facing${p.f-1>1?"s":""} vide${p.f-1>1?"s":""} sur ${p.f}`:"emplacement vide"}. Stock informatique : ${p.stk} unités, vérifie la réserve et remets en rayon.`}));
+ take(by((a,b)=>b.f-a.f),2).forEach((p,i)=>{const seen=i?p.f+1:p.f-2;E.push({ty:"fac",pid:p.id,w:`${nm(p)} : ${seen} facing${seen>1?"s":""} vus au lieu de ${p.f} prévus.`})});
+ take(by((a,b)=>(b.id*37%11)-(a.id*37%11)),1).forEach(p=>{const to=p.sh===0?1:p.sh-1;E.push({ty:"pla",pid:p.id,w:`${nm(p)} trouvée sur l'étagère ${to+1} au lieu de l'étagère ${p.sh+1}${EYE.includes(p.sh)?" (hauteur des yeux)":""}.`})});
+ take(by((a,b)=>(a.id*53%13)-(b.id*53%13)),1).forEach(p=>E.push({ty:"pri",pid:p.id,w:`${nm(p)} : pas d'étiquette prix visible sous le produit.`}));
+ E.push({ty:"int",pid:null,w:RK==="pp"?"Un produit qui n'est pas dans le planogramme a été repéré sur l'étagère 4 (boîte bleue, marque illisible).":"Un spray Rhinadvil repéré sur l'étagère 6 : il n'est pas dans le planogramme."});
+ C.ecarts=E.map((e,i)=>({...e,i,done:false}));C.state="done"}
+function chkScore(){const C=chk();const tot=P.reduce((t,p)=>t+p.f,0);const bad=C.ecarts.filter(e=>!e.done&&e.pid).reduce((t,e)=>{const p=P.find(x=>x.id===e.pid);return t+(e.ty==="rup"?Math.max(1,p.f-1):e.ty==="fac"?1:e.ty==="pla"?p.f:.5)},0);return Math.max(0,Math.round((1-bad/tot)*100))}
+function chkPanel(){const C=chk();const R=RAY[RK];
+ if(C.state==="idle")return`<div class="card sec chk"><h3>Contrôle photo du rayon</h3><div class="up"><div style="font-size:34px" aria-hidden="true">📷</div><p>Prends le rayon <b>${esc(R.sub.split(" · ").pop())}</b> en photo, de face et en entier. Je la compare au planogramme : ruptures, facings, produits mal placés, étiquettes prix.</p><label class="bt">Prendre ou choisir une photo<input type="file" accept="image/*" capture="environment" id="chkf" hidden></label><button class="bt gh" data-chkdemo>Utiliser la photo d'exemple</button></div></div>`;
+ if(C.state==="scan")return`<div class="card sec chk"><h3>Contrôle photo du rayon</h3><div class="ph" data-zoom><img src="${C.img}" alt="Photo du rayon"></div><div class="scan"><div class="spin" aria-hidden="true"></div>Analyse de la photo et comparaison avec le planogramme…</div></div>`;
+ const open=C.ecarts.filter(e=>!e.done).length;const sc=chkScore();
+ return`<div class="card sec chk"><h3>Contrôle photo du rayon</h3><div class="ph" data-zoom><img src="${C.img}" alt="Photo du rayon"><span>Agrandir</span></div>
+ <div class="score"><b style="color:${sc>=90?"#15803d":sc>=75?"#d97706":"#b91c1c"}">${sc} %</b><span>de conformité au planogramme<br>${open} écart${open>1?"s":""} à corriger sur ${C.ecarts.length}</span></div>
+ ${C.ecarts.map(e=>{const [n,c]=ET[e.ty];return`<div class="ec${e.done?" done":""}" style="--ec:${c}"><div class="ty">${n}</div><div class="w">${esc(e.w)}</div><div class="ft">${e.pid?`<button data-chksee="${e.pid}">Voir sur le planogramme</button>`:""}<button class="ok" data-chkok="${e.i}">${e.done?"Annuler":"✓ Corrigé"}</button></div></div>`}).join("")}
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><label class="bt gh">Nouvelle photo<input type="file" accept="image/*" capture="environment" id="chkf" hidden></label></div></div>`}
+function startScan(img){const C=chk();C.img=img;C.state="scan";render();setTimeout(()=>{analyse();render()},1400)}
+function render(){
+ const R=RAY[RK];let h=`<div class="fronton" style="background:${R.fr};color:${R.ft}">${esc(R.title)}</div>`;
+ SH.forEach((s,si)=>{const ps=P.filter(p=>p.sh===si);const used=ps.reduce((t,p)=>t+p.f*pw(p),0);
+  h+=`<div class="shelf"><div class="prods">`;
+  const CM=mode==="cons"?conseils():null;
+  for(const p of ps){if(!p.f)continue;const [bg,tc,ac]=BR[p.b];const rc=rclass(p);let ov="",badge="";const dim=sel&&sel!==p.id&&mode==="focus";
+   if(mode==="rot"){ov=rc==="mid"?`<div class="ov" style="background:#fff;opacity:.55"></div>`:`<div class="ov" style="background:${RC[rc][3]};opacity:.55"></div>`;badge=`<span class="badge" style="color:${RC[rc][3]}">${RC[rc][1]}</span>`}
+   if(mode==="mrg"){ov=`<div class="ov" style="background:${seqColor((p.mg/12/p.f)/mpf())};opacity:.85"></div>`;badge=`<span class="badge" style="color:#0f4d30">${eur(p.mg/12/p.f)}</span>`}
+   if(mode==="cons"){const c=CM.find(c=>c.pids[0]===p.id&&c.ty!=="seg")||CM.find(c=>c.pids.includes(p.id)&&c.ty!=="seg");if(c){const [,ic,col]=CT[c.ty];ov=`<div class="ov" style="background:${col};opacity:.45"></div>`;badge=`<span class="badge" style="color:${col}">${ic}</span>`}else ov=`<div class="ov" style="background:#fff;opacity:.6"></div>`}
+   if(mode==="chk"&&chk().state==="done"){const e=chk().ecarts.find(x=>x.pid===p.id&&!x.done);if(e){const c=ET[e.ty][1];ov=`<div class="ov" style="background:${c};opacity:${e.ty==="rup"?.75:.5}"></div>`;badge=`<span class="badge" style="color:${c}">${e.ty==="rup"?"Vide":e.ty==="fac"?"Facings":e.ty==="pla"?"Place":"Prix"}</span>`}else ov=`<div class="ov" style="background:#fff;opacity:.45"></div>`}
+   if(mode==="stk"){const c=cover(p);const col=c<.5?"#b91c1c":c>3?"#d97706":"#15803d";ov=`<div class="ov" style="background:${col};opacity:.5"></div>`;badge=`<span class="badge" style="color:${col}">${c<.5?"Rupture":num(c)+" m"}</span>`}
+   const hgt=62+(p.id*37%28);
+   h+=`<div class="grp${sel===p.id||(focusIds&&focusIds.includes(p.id))?" sel":""}${focusIds&&!focusIds.includes(p.id)?" dim":""}" data-p="${p.id}" tabindex="0" role="button" aria-label="${esc(p.b+" "+p.n)}">`;
+   for(let i=0;i<p.f;i++)h+=`<div class="fc" style="--fw:${pw(p)/SHELF_CM*100}cqw;--pc:${bg};--tc:${tc};--ac:${ac};height:${hgt}%"><b>${esc(p.b.length>9?p.b.slice(0,9):p.b)}</b><i></i><u>${esc(p.n.split(" ")[0])}</u></div>`;
+   h+=`${ov}${badge}</div>`}
+  const free=Math.round(SHELF_CM-used);
+  h+=`</div><div class="tablette"></div><div class="strip" style="background:${R.strip};color:${R.st}"><span>${esc(s.seg[0])}</span><span>${esc(s.seg[1])}</span></div>${s.lv?`<span class="lvl">${esc(s.lv)}</span>`:""}${free<0?`<span class="full">Étagère pleine (+${-free} cm)</span>`:""}</div>`});
+ h+=`<div class="socle"></div>`;
+ $("gond").innerHTML=h;$("gond").style.containerType="inline-size";
+ renderLegend();renderSide()}
+function renderLegend(){const L=$("legend");
+ if(mode==="rot")L.innerHTML=Object.values(RC).map(([n,ic,,c])=>`<span><em style="background:${c}"></em>${ic} ${n}</span>`).join("")+`<span style="color:var(--mut)">Ventes par facing et par mois, comparées à la médiane du rayon (${num(med)})</span>`;
+ else if(mode==="mrg")L.innerHTML=`<span>Marge mensuelle par facing</span><span class="ramp"></span><span style="color:var(--mut)">faible → forte (max ${eur(mpf())})</span>`;
+ else if(mode==="cons")L.innerHTML=Object.values(CT).filter(([n])=>n!=="Équilibre des segments").map(([n,ic,c])=>`<span><em style="background:${c}"></em>${ic} ${n}</span>`).join("")+`<span style="color:var(--mut)">Le conseil principal de chaque référence. Cliquez pour le détail.</span>`;
+ else if(mode==="chk")L.innerHTML=chk().state==="done"?Object.values(ET).slice(0,4).map(([n,c])=>`<span><em style="background:${c}"></em>${n}</span>`).join("")+`<span style="color:var(--mut)">Écarts entre la photo et le planogramme</span>`:`<span style="color:var(--mut)">Ajoute une photo du rayon dans le panneau de droite pour la comparer au planogramme.</span>`;
+ else if(mode==="stk")L.innerHTML=`<span><em style="background:#b91c1c"></em>Moins de 15 jours de stock</span><span><em style="background:#15803d"></em>Stock correct</span><span><em style="background:#d97706"></em>Plus de 3 mois de stock</span>`;
+ else L.innerHTML=`<span style="color:var(--mut)">Gondole de ${SHELF_CM} cm · ${SH.length} étagères · ${P.length} références · ${P.reduce((t,p)=>t+p.f,0)} facings. Cliquez sur une référence pour ses statistiques.</span>`}
+function summary(){const ca=P.reduce((t,p)=>t+p.ca,0),mg=P.reduce((t,p)=>t+p.mg,0);const cnt={hi:0,mid:0,lo:0,dead:0};P.filter(p=>p.f).forEach(p=>cnt[rclass(p)]++);
+ const todo=[];
+ P.filter(p=>cover(p)<.5).sort((a,b)=>cover(a)-cover(b)).slice(0,2).forEach(p=>todo.push(["#b91c1c","!",`${p.b} ${p.n} : rupture probable`,`${p.stk} en stock pour ${p.rot} ventes par mois. À commander.`,p.id]));
+ P.filter(p=>rclass(p)==="hi").sort((a,b)=>pf(b)-pf(a)).slice(0,2).forEach(p=>todo.push(["#15803d","▲",`${p.b} ${p.n} : ajouter un facing`,`${num(pf(p))} ventes par facing et par mois, ${num(pf(p)/med)} fois la médiane.`,p.id]));
+ P.filter(p=>rclass(p)==="dead").slice(0,3).forEach(p=>todo.push(["#b91c1c","✕",`${p.b} ${p.n} : ${p.rot} vente${p.rot>1?"s":""} par mois`,`${p.f} facing${p.f>1?"s":""} occupé${p.f>1?"s":""} pour presque rien : à réduire ou à passer en bac.`,p.id]));
+ return`<div class="card sec"><h3>Le rayon en chiffres (12 mois)</h3><div class="kpis"><div class="kpi"><b>${eur(ca)}</b><span>CA HT</span></div><div class="kpi"><b>${eur(mg)}</b><span>Marge</span></div><div class="kpi"><b>${eur(ca/(SHELF_CM/100*SH.length))}</b><span>CA par mètre</span></div></div>
+ <div style="font-size:13px;font-weight:600;margin-top:12px">Rotation des ${P.length} références</div><div class="dist">${Object.entries(cnt).map(([k,v])=>`<i style="width:${v/P.length*100}%;background:${RC[k][3]}" title="${RC[k][0]} : ${v}"></i>`).join("")}</div><div class="dl">${Object.entries(cnt).map(([k,v])=>`<span><em style="background:${RC[k][3]}"></em>${RC[k][1]} ${RC[k][0]} : ${v}</span>`).join("")}</div></div>
+ ${consBlock()}
+ <div class="card sec"><p class="hint">Astuce : la vue <b>Conseils</b> montre sur le rayon le conseil principal de chaque référence. Passez en vue <b>Rotation</b> pour repérer d'un coup d'œil les références qui tournent et celles qui dorment, en <b>Rentabilité</b> pour voir ce que rapporte chaque facing, et en <b>Stock</b> pour les ruptures.</p></div>`}
+function consBlock(){const C=conseils();const tot=C.reduce((t,c)=>t+c.gain,0);const types=[...new Set(C.map(c=>c.ty))];const all=C.filter(c=>!cfilt||c.ty===cfilt);const shown=showAll||cfilt?all:all.slice(0,8);
+ return`<div class="card sec"><h3>Conseils merchandising</h3><div class="gain"><div><b>+${eur(tot)}</b><br><span>de marge par an si vous appliquez les ${C.length} conseils</span></div></div>
+ <div class="cf"><button class="${cfilt?"":"on"}" data-cf="">Tous (${C.length})</button>${types.map(t=>`<button class="${cfilt===t?"on":""}" data-cf="${t}"><span style="color:${CT[t][2]};font-weight:800">${CT[t][1]}</span>${CT[t][0]} (${C.filter(c=>c.ty===t).length})</button>`).join("")}</div>
+ ${shown.map(consCard).join("")}${shown.length<all.length?`<button class="btn sec2" data-more style="width:100%;justify-content:center;border:1px solid var(--g5);background:#fff;color:var(--g7);border-radius:9px;min-height:40px;font:inherit;font-weight:600;cursor:pointer">Voir les ${all.length-shown.length} autres conseils</button>`:""}${applied.length?`<div class="done">✓ Déjà appliqués : ${applied.map(esc).join(" · ")}</div>`:""}</div>`}
+function reco(p){const rc=rclass(p),c=cover(p),lv=SH[p.sh].lv;
+ if(rc==="dead")return["dead",`Quasi dormante : ${p.rot} vente${p.rot>1?"s":""} par mois pour ${p.f} facing${p.f>1?"s":""}. Réduisez à 1 facing, passez-la en bac déstockage ou déréférencez-la.`];
+ if(rc==="lo")return["lo",`Faible rotation pour sa place. ${p.f>1?"Passez de "+p.f+" à "+(p.f-1)+" facing"+(p.f-1>1?"s":"")+" et donnez la place à une référence qui tourne.":"Gardez 1 facing, ou descendez-la en bas du rayon."}`];
+ if(rc==="hi")return["hi",`Forte rotation : ${num(pf(p))} ventes par facing et par mois. Ajoutez un facing${c<.5?" et recommandez vite : moins de 15 jours de stock.":"."}${!lv.includes("yeux")&&p.tm>.38?" Bonne marge : à monter à hauteur des yeux.":""}`];
+ if(p.tm>.42&&!lv.includes("yeux"))return["mid",`Rotation normale et très bonne marge (${Math.round(p.tm*100)} %) : une place à hauteur des yeux la ferait progresser.`];
+ return["mid","Rotation normale pour sa place. Rien à changer."]}
+function product(p){const [bg,tc]=BR[p.b];const rc=rclass(p);const r=reco(p);const mx=Math.max(...p.m12);
+ return`<div class="card"><div class="phead"><div class="sw" style="--pc:${bg};--tc:${tc}">${esc(p.b)}</div><div><b>${esc(p.b)} · ${esc(p.n)}</b><small>EAN ${p.ean} · étagère ${p.sh+1} · ${esc(SH[p.sh].seg[0])}</small></div><button class="x" data-close aria-label="Fermer">×</button></div><div class="pbody">
+ <span class="rot" style="color:${RC[rc][3]}">${RC[rc][1]} ${RC[rc][0]}</span>
+ <div class="kpis"><div class="kpi"><b>${p.rot}</b><span>ventes / mois (déc.)</span></div><div class="kpi"><b>${eur(p.ca)}</b><span>CA HT 12 mois</span></div><div class="kpi"><b>${eur(p.mg)}</b><span>Marge 12 mois</span></div></div>
+ <div><div style="font-size:13px;font-weight:600;margin-bottom:4px">Ventes en unités, 12 derniers mois</div><div class="mbars" id="mb">${p.m12.map((v,i)=>`<i style="height:${v/mx*100}%" data-v="${v}" data-i="${i}"></i>`).join("")}<span class="mtip" id="mt"></span></div><div class="mlab">${ML.map(m=>`<span>${m}</span>`).join("")}</div></div>
+ <table class="tbl"><tr><td>Prix de vente TTC</td><td>${eur(p.ttc,2)}</td></tr><tr><td>Prix d'achat HT</td><td>${eur(p.pa,2)}</td></tr><tr><td>Taux de marque</td><td>${Math.round(p.tm*100)} %</td></tr><tr><td>Marge par unité</td><td>${eur(p.ht-p.pa,2)}</td></tr><tr><td>Ventes par facing et par mois</td><td>${num(pf(p))} (médiane ${num(med)})</td></tr><tr><td>Marge mensuelle par facing</td><td>${eur(p.mg/12/p.f)}</td></tr><tr><td>Stock</td><td>${p.stk} unités · ${cover(p)<.5?`<span style="color:#b91c1c">${Math.round(cover(p)*30)} jours</span>`:num(cover(p))+" mois"}</td></tr><tr><td>Rang du rayon (marge)</td><td>${[...P].sort((a,b)=>b.mg-a.mg).indexOf(p)+1} / ${P.length}</td></tr></table>
+ ${conseils().some(c=>c.pids.includes(p.id)&&c.ty!=="seg")?"":`<div class="reco ${r[0]}">${esc(r[1])}</div>`}
+ ${(()=>{const C=conseils().filter(c=>c.pids.includes(p.id));return C.length?`<div><div style="font-size:13px;font-weight:600;margin-bottom:6px">Conseils pour cette référence</div>${C.map(consCard).join("")}</div>`:""})()}
+ <div class="fac"><span>Facings</span><button data-f="-1" aria-label="Retirer un facing">−</button><b>${p.f}</b><button data-f="1" aria-label="Ajouter un facing">+</button><span class="hint">${Math.round(p.f*pw(p))} cm de linéaire</span></div>
+ </div></div>`}
+function renderSide(){const S=$("side");const p=P.find(x=>x.id===sel);S.innerHTML=p?product(p):mode==="chk"?chkPanel():summary();
+ S.querySelector("#chkf")?.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>startScan(r.result);r.readAsDataURL(f)});
+ S.querySelector("[data-chkdemo]")?.addEventListener("click",()=>startScan(PHOTO[RK]));
+ S.querySelector("[data-zoom]")?.addEventListener("click",()=>{const z=$("zoom");z.querySelector("img").src=chk().img;z.classList.add("open")});
+ S.querySelectorAll("[data-chksee]").forEach(b=>b.addEventListener("click",()=>{focusIds=[+b.dataset.chksee];render();document.querySelector(`.grp[data-p="${b.dataset.chksee}"]`)?.scrollIntoView({behavior:"smooth",block:"center"})}));
+ S.querySelectorAll("[data-chkok]").forEach(b=>b.addEventListener("click",()=>{const e=chk().ecarts[+b.dataset.chkok];e.done=!e.done;render();if(e.done)toast("Écart marqué comme corrigé.")}));
+ S.querySelector("[data-close]")?.addEventListener("click",()=>{sel=null;focusIds=null;render()});
+ S.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>pick(+b.dataset.go)));
+ const find=k=>conseils().find(c=>c.k===k);
+ S.querySelector("[data-more]")?.addEventListener("click",()=>{showAll=true;renderSide()});
+ S.querySelectorAll("[data-cf]").forEach(b=>b.addEventListener("click",()=>{cfilt=b.dataset.cf||null;renderSide()}));
+ S.querySelectorAll("[data-see]").forEach(b=>b.addEventListener("click",()=>{const c=find(b.dataset.see);hl=c.k;focusIds=c.pids;render();document.querySelector(`.grp[data-p="${c.pids[0]}"]`)?.scrollIntoView({behavior:"smooth",block:"center",inline:"center"})}));
+ S.querySelectorAll("[data-ig]").forEach(b=>b.addEventListener("click",()=>{ignored.add(b.dataset.ig);if(hl===b.dataset.ig){hl=null;focusIds=null}render();toast("Conseil ignoré.")}));
+ S.querySelectorAll("[data-ap]").forEach(b=>b.addEventListener("click",()=>{const c=find(b.dataset.ap);c.act();const lab=`${c.al} : ${c.t.split(" : ")[0]}`;applied.push(lab);ignored.add(c.k);hl=null;focusIds=c.pids;render();toast(`C'est fait. ${lab}.`)}));
+ S.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{const p=P.find(x=>x.id===sel);const nf=Math.max(1,Math.min(8,p.f+ +b.dataset.f));if(nf===p.f)return;
+  const used=Math.round(P.filter(x=>x.sh===p.sh).reduce((t,x)=>t+x.f*pw(x),0)+(nf-p.f)*pw(p));p.f=nf;render();toast(used>SHELF_CM?`Attention : l'étagère dépasse de ${used-SHELF_CM} cm. Retirez un facing ailleurs.`:`${p.b} ${p.n} : ${nf} facing${nf>1?"s":""}.`)}));
+ const mb=$("mb");if(mb)mb.addEventListener("pointermove",e=>{const i=e.target.closest("i");const t=$("mt");if(!i){t.style.opacity=0;return}t.textContent=`${MF[+i.dataset.i]} : ${i.dataset.v} ventes`;t.style.left=(i.offsetLeft+i.offsetWidth/2)+"px";t.style.opacity=1});
+ if(mb)mb.addEventListener("pointerleave",()=>$("mt").style.opacity=0)}
+function pick(pid){sel=pid;render();if(innerWidth<1000)$("side").scrollIntoView({behavior:"smooth"})}
+$("gond").addEventListener("click",e=>{const g=e.target.closest(".grp");focusIds=null;hl=null;if(g)pick(+g.dataset.p);else render()});
+$("gond").addEventListener("keydown",e=>{if(e.key==="Enter"){const g=e.target.closest(".grp");if(g)pick(+g.dataset.p)}});
+$("gond").addEventListener("pointermove",e=>{const g=e.target.closest(".grp");const t=$("tip");if(!g){t.style.opacity=0;return}const p=P.find(x=>x.id===+g.dataset.p);
+ t.innerHTML=`<b>${esc(p.b)} · ${esc(p.n)}</b><br>${p.rot} ventes / mois · ${p.f} facing${p.f>1?"s":""}<br>Marge 12 mois ${eur(p.mg)} · ${RC[rclass(p)][1]} ${RC[rclass(p)][0].toLowerCase()}`;t.style.opacity=1;let x=e.clientX+14,y=e.clientY+14;if(x+250>innerWidth)x-=270;t.style.left=x+"px";t.style.top=y+"px"});
+$("gond").addEventListener("pointerleave",()=>$("tip").style.opacity=0);
+$("zoom").addEventListener("click",()=>$("zoom").classList.remove("open"));
+$("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;[...$("modes").children].forEach(x=>x.classList.toggle("on",x===b));render()});
+function snapSH(){return SH.map((s,si)=>({...s,p:P.filter(p=>p.sh===si).map(p=>[p.n,p.b,p.f,p.ttc,p.rot,p.tm,p.stk,p.se,p.w??null,p.g??null])}))}
+ptWatch("planos",()=>{const o={};for(const k in RAY)o[k]=k===RK?snapSH():RAY[k].sh;return o});
+function load(k){if(P.length&&RAY[RK])RAY[RK].sh=snapSH();if(!RAY[k])k="resp";RK=k;const R=RAY[k];SH=R.sh;SHELF_CM=R.shelf;FACE_CM=R.face;EYE=R.eye;TVA=R.tva;
+ build();sel=null;focusIds=null;hl=null;cfilt=null;showAll=false;ignored.clear();applied=[];
+ $("ray").value=k;$("rsub").textContent=R.sub;document.title="Aperçu – Planogramme "+R.sub.split(" · ")[0];if(location.hash!=="#"+k)history.replaceState(null,"","#"+k)}
+$("ray").addEventListener("change",e=>{load(e.target.value);render()});
+addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(RAY[k]&&k!==RK){load(k);render()}});
+load(location.hash.slice(1)||"resp");
+render();
+}
+</script></body></html>

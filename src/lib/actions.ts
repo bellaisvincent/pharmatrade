@@ -1,5 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
+import { classifyCatalogue } from "@/lib/import/apply";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "./db";
@@ -128,21 +129,47 @@ export async function saveProduct(fd: FormData) {
   const id = idOrNull(fd.get("id"));
   const vals = [
     s(fd.get("ean")), s(fd.get("reference")), String(fd.get("name") || "Produit"), idOrNull(fd.get("brand_id")), idOrNull(fd.get("family_id")),
-    n(fd.get("purchase_price_ht")), n(fd.get("sale_price_ttc")), n(fd.get("vat_rate"), 20), Math.round(n(fd.get("stock"))),
+    n(fd.get("purchase_price_ht")), n(fd.get("sale_price_ttc")), n(fd.get("vat_rate"), 20), Math.round(n(fd.get("stock"))), s(fd.get("rayon")),
   ];
   const fam = vals[4] ? (await db.query<{ universe_id: number }>("select universe_id from families where id=$1", [vals[4]]))[0] : null;
   if (id) {
     await db.query(
-      `update products set ean=$3,reference=$4,name=$5,brand_id=$6,family_id=$7,purchase_price_ht=$8,sale_price_ttc=$9,vat_rate=$10,stock=$11,universe_id=coalesce($12,universe_id),updated_at=now() where id=$1 and pharmacy_id=$2`,
+      `update products set ean=$3,reference=$4,name=$5,brand_id=$6,family_id=$7,purchase_price_ht=$8,sale_price_ttc=$9,vat_rate=$10,stock=$11,rayon=$12,universe_id=coalesce($13,universe_id),
+         class_auto=false,class_conf=100,class_why='corrigé à la main',updated_at=now() where id=$1 and pharmacy_id=$2`,
       [id, pid, ...vals, fam?.universe_id ?? null]
     );
   } else {
     await db.query(
-      `insert into products(pharmacy_id,ean,reference,name,brand_id,family_id,purchase_price_ht,sale_price_ttc,vat_rate,stock,universe_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      `insert into products(pharmacy_id,ean,reference,name,brand_id,family_id,purchase_price_ht,sale_price_ttc,vat_rate,stock,rayon,universe_id,class_auto,class_conf,class_why)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,false,100,'saisi à la main')`,
       [pid, ...vals, fam?.universe_id ?? null]
     );
   }
   revalidatePath("/", "layout");
+}
+
+// Classement automatique de tout le catalogue (hors corrections manuelles)
+export async function classifyAll() {
+  const pid = await pharmacyId();
+  const db = await getDb();
+  const st = await db.transaction((tx) => classifyCatalogue(tx, pid));
+  revalidatePath("/gammes");
+  return st;
+}
+
+// Correction par lot : famille (et son univers) et/ou rayon pour plusieurs produits
+export async function setClassification(ids: number[], familyId: number | null, rayon: string | null) {
+  const pid = await pharmacyId();
+  const db = await getDb();
+  const ok = ids.filter((x) => Number.isInteger(x));
+  if (!ok.length) return;
+  const fam = familyId ? (await db.query<{ universe_id: number | null }>("select universe_id from families where id=$1 and pharmacy_id=$2", [familyId, pid]))[0] : null;
+  await db.query(
+    `update products set family_id=coalesce($3,family_id), universe_id=coalesce($4,universe_id), rayon=coalesce($5,rayon),
+       class_auto=false, class_conf=100, class_why='corrigé à la main', updated_at=now() where pharmacy_id=$1 and id = any($2::int[])`,
+    [pid, ok, fam ? familyId : null, fam?.universe_id ?? null, rayon && rayon.trim() ? rayon.trim() : null]
+  );
+  revalidatePath("/gammes");
 }
 
 export async function deleteProduct(id: number) {

@@ -25,6 +25,7 @@ export type ProductRow = {
   universe_id: number | null; universe: string | null; universe_color: string | null;
   purchase_price_ht: number; sale_price_ttc: number; vat_rate: number; stock: number;
   qty_12m: number; revenue_12m: number; margin_12m: number;
+  rayon: string | null; class_auto: boolean; class_conf: number | null; class_why: string | null;
 };
 export async function products(pid: number) {
   const db = await getDb();
@@ -35,6 +36,7 @@ export async function products(pid: number) {
        group by product_id)
      select p.id,p.ean,p.reference,p.name,p.brand_id,b.name brand,p.family_id,f.name family,p.universe_id,u.name universe,u.color universe_color,
        p.purchase_price_ht::float purchase_price_ht,p.sale_price_ttc::float sale_price_ttc,p.vat_rate::float vat_rate,p.stock,
+       p.rayon,p.class_auto,p.class_conf,p.class_why,
        coalesce(s.q,0) qty_12m, coalesce(s.r,0) revenue_12m, coalesce(s.m,0) margin_12m
      from products p left join brands b on b.id=p.brand_id left join families f on f.id=p.family_id
      left join universes u on u.id=p.universe_id left join s on s.product_id=p.id

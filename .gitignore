@@ -4,3 +4,7 @@ data/pgdata
 *.tsbuildinfo
 next-env.d.ts
 .env*.local
+
+# écrans : aperçu généré
+ecrans/apercu/
+ecrans/__pycache__/

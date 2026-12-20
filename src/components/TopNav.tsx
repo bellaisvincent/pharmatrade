@@ -1,19 +1,19 @@
 "use client";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { LayoutDashboard, Map, ClipboardList, CalendarDays, Boxes, BarChart3, Target, ChevronDown, Plus, LogOut } from "lucide-react";
+import { LayoutDashboard, Map, CalendarDays, Boxes, Rows3, FileImage, FlaskConical, ChevronDown, LogOut } from "lucide-react";
 import { setPharmacy } from "@/lib/actions";
 import clsx from "clsx";
 
+// Les écrans principaux sont des pages autonomes servies par le serveur : liens classiques (rechargement complet)
 const TABS = [
   { href: "/", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/plan", label: "Plan POS", icon: Map },
-  { href: "/plan-commercial", label: "Plan commercial", icon: Target },
-  { href: "/operations", label: "Opérations", icon: ClipboardList },
-  { href: "/calendrier", label: "Calendrier", icon: CalendarDays },
-  { href: "/gammes", label: "Gammes", icon: Boxes },
-  { href: "/performances", label: "Performances", icon: BarChart3 },
+  { href: "/plan-promo", label: "Plan promo", icon: CalendarDays },
+  { href: "/planogramme", label: "Planogramme", icon: Rows3 },
+  { href: "/affiches", label: "Affiche promo", icon: FileImage },
+  { href: "/labos", label: "Accords labos", icon: FlaskConical },
+  { href: "/gammes", label: "Catalogue", icon: Boxes },
 ];
 
 export default function TopNav({ pharmacies, currentId, canLogout }: { pharmacies: { id: number; name: string }[]; currentId: number; canLogout?: boolean }) {
@@ -24,14 +24,13 @@ export default function TopNav({ pharmacies, currentId, canLogout }: { pharmacie
   return (
     <header className="sticky top-0 z-40 bg-gradient-to-r from-pharma-800 via-pharma-700 to-pharma-800 text-white shadow">
       <div className="mx-auto flex h-16 max-w-[1600px] items-stretch gap-4 px-4">
-        <Link href="/" className="flex items-center gap-2 pr-2">
-          <Plus className="h-9 w-9 rounded-md bg-pharma-400 p-1 text-white" strokeWidth={4} />
-          <span className="text-2xl font-bold tracking-tight">Pharma Trade</span>
-          <span className="hidden text-lg font-light text-pharma-100 xl:inline">– Trade Planner</span>
-        </Link>
+        <a href="/" className="flex items-center pr-2" title="Tableau de bord">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="PharmaTrade" width={188} height={44} className="h-10 w-auto rounded-lg bg-white px-2 py-0.5" />
+        </a>
         <nav className="flex flex-1 items-end gap-1 overflow-x-auto">
           {TABS.map((t) => (
-            <Link
+            <a
               key={t.href}
               href={t.href}
               className={clsx(
@@ -41,7 +40,7 @@ export default function TopNav({ pharmacies, currentId, canLogout }: { pharmacie
             >
               <t.icon className="h-5 w-5" />
               {t.label}
-            </Link>
+            </a>
           ))}
         </nav>
         <div className="flex items-center">

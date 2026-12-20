@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperçu – Plan promo mensuel</title>
+<style>
+:root{color-scheme:light;--g9:#0c3f28;--g8:#0f4d30;--g7:#11613a;--g6:#157a46;--g5:#23985a;--g1:#d8f2e1;--g0:#effaf3;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--tg:#7e22ce;--bg:#f2f4f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+header{background:linear-gradient(90deg,var(--g8),var(--g7));color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;height:56px;position:sticky;top:0;z-index:20}
+.logo{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--g5);font-style:normal;font-size:22px;line-height:1}
+header nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+header nav a{color:#fff;opacity:.85;padding:8px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;font-size:14px}
+header nav a.on{background:#fff;color:var(--g8);opacity:1;font-weight:600}
+nav a.off{opacity:.45;cursor:default}
+.ph{font-size:13px;border:1px solid #ffffff80;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px}
+.title{background:var(--g8);color:#fff;border-radius:12px 12px 28px 12px;padding:8px 16px;font-weight:700;font-size:18px;line-height:1.2}
+.title small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.grow{flex:1}
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);min-height:36px}
+.seg button.on{background:var(--g6);color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
+.chip em{width:10px;height:10px;border-radius:50%}
+.chip.on{border-color:var(--g6);box-shadow:inset 0 0 0 1px var(--g6);font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #0000000d}
+.boardwrap{margin:0 16px;overflow:auto;max-height:calc(100vh - 230px)}
+.board{display:grid;grid-template-columns:118px repeat(12,minmax(150px,1fr));min-width:max-content}
+.board>div{border-bottom:1px solid var(--line);border-right:1px solid #f0f1f2;padding:6px}
+.rowh{position:sticky;left:0;background:#fff;z-index:2;display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:14px}
+.rowh small{font-weight:500;color:var(--mut);font-size:12px}
+.colh{position:sticky;top:0;background:#fff;z-index:3;cursor:pointer;padding:8px!important}
+.colh:hover,.colh.on{background:var(--g0)}
+.colh b{font-size:14px}.colh .sea{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gauge{height:6px;border-radius:3px;background:#e5e7eb;margin-top:6px;overflow:hidden}.gauge i{display:block;height:100%;border-radius:3px;background:var(--g6)}
+.gauge.low i{background:#d97706}
+.colh .gv{font-size:11.5px;color:var(--mut);margin-top:2px}
+.corner{position:sticky;left:0;top:0;z-index:4;background:#fff}
+.cell{min-height:92px}
+.cell.cur{background:#f7fcf9}
+.pc{position:relative;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:6px 8px 7px;background:#fff;cursor:grab;touch-action:none;user-select:none;height:100%;min-height:80px;transition:opacity .15s,box-shadow .15s}
+.pc:hover{box-shadow:0 3px 10px #0000001f}
+.pc .t{font-weight:700;font-size:13.5px;line-height:1.25;padding-right:42px}
+.pc .s{font-size:11.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .ca{font-size:12px;margin-top:4px;font-weight:600}
+.pc .d{position:absolute;right:5px;top:5px;font-weight:800;font-size:11.5px;color:#b91c1c;background:#fef2f2;border-radius:6px;padding:1px 5px}
+.pc.dim,.big.dim{opacity:.25}
+.pc.past{background:#fafafa}
+.pc .st{font-size:11px;font-weight:600;color:var(--g6)}
+.free{height:100%;min-height:80px;border:2px dashed #d1d5db;border-radius:10px;display:grid;place-items:center;color:var(--mut);font-size:12.5px;cursor:pointer;background:none;width:100%;font-family:inherit}
+.free:hover{border-color:var(--g5);color:var(--g7);background:var(--g0)}
+.cell.over .free,.cell.over .pc{outline:3px solid #16a34a;outline-offset:1px}
+.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.95;transform:rotate(-2deg);box-shadow:0 10px 30px #0004;width:170px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g8);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;z-index:60;max-width:90vw}
+/* vue mois */
+.month{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 16px 16px}
+@media(max-width:900px){.month{grid-template-columns:minmax(0,1fr)}}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:14px}
+.big{border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#fff;display:flex;flex-direction:column;min-height:190px}
+.big .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:800;font-size:13px;color:#fff;background:var(--tg)}
+.big .hd.bac{background:#facc15;color:#422006}
+.big .bd{padding:10px 12px;border-left:6px solid var(--c);flex:1;display:flex;flex-direction:column;gap:4px}
+.big .bd .t{font-weight:700;font-size:16px;line-height:1.25}
+.big .bd .s{font-size:12.5px;color:var(--mut)}
+.big .bd .row{display:flex;justify-content:space-between;font-size:13px}.big .bd .row b{font-weight:700}
+.big .bd .d{align-self:flex-start;font-weight:800;color:#b91c1c;background:#fef2f2;border-radius:6px;padding:1px 6px;font-size:13px}
+.big.empty .bd{border-left-color:#e5e7eb;align-items:center;justify-content:center;color:var(--mut);text-align:center;gap:8px}
+.btn{border:0;background:var(--g6);color:#fff;border-radius:9px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
+.btn.ghostb{background:#fff;color:var(--g7);border:1px solid var(--g5)}
+.sec{padding:14px}.sec h3{margin:0 0 10px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--g0);border-radius:10px;padding:8px 10px}.kpi b{display:block;font-size:18px;color:var(--g8)}.kpi span{font-size:12px;color:var(--mut)}
+.cov{display:flex;flex-wrap:wrap;gap:6px}.cov span{display:flex;align-items:center;gap:5px;font-size:12.5px;border-radius:999px;padding:3px 9px;border:1px solid var(--line)}
+.cov span em{width:9px;height:9px;border-radius:50%}
+.cov span.miss{color:var(--mut);border-style:dashed}
+.tips li{margin-bottom:6px;font-size:13.5px}
+.note{font-size:12px;color:var(--mut);padding:10px 16px 16px}
+.mnav{display:flex;align-items:center;gap:8px;padding:8px;margin:0 16px 12px}
+.mchips{display:flex;gap:4px;overflow-x:auto;flex:1;padding:2px}
+.mchips button{flex:1;min-width:74px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.mchips button b{display:block;font-size:13.5px}.mchips button span{font-size:11px;color:var(--mut)}
+.mchips button .gauge{height:4px;margin-top:4px}
+.mchips button.on{background:var(--g8);border-color:var(--g8);color:#fff}.mchips button.on span{color:var(--g1)}
+.mchips button.on .gauge{background:#ffffff40}.mchips button.on .gauge i{background:#fff}
+.mainc{display:flex;flex-direction:column;gap:14px}
+.kband{padding:14px}
+.kband .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
+.kband .top b{font-size:20px}.kband .top span{font-size:13px;color:var(--mut)}
+.k6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:1100px){.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sh{display:flex;align-items:center;gap:8px;padding:12px 14px 0;font-weight:700;font-size:15.5px}
+.sh em{font-style:normal;font-size:12px;font-weight:600;color:var(--mut);background:#f3f4f6;border-radius:999px;padding:1px 8px}
+.big .hd.autre{background:#0f766e}
+.mk{align-self:flex-start;font-weight:800;color:#b91c1c;background:#fef2f2;border-radius:6px;padding:1px 7px;font-size:13px}
+.mk.mea{color:var(--g7);background:var(--g0)}.mk.cad{color:#7e22ce;background:#faf5ff}
+.plv{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#fff;border:1.5px solid currentColor}
+.refs{list-style:none;margin:2px 0 0;padding:0;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.refs li{display:flex;justify-content:space-between;gap:8px}.refs li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.refs li span:last-child{white-space:nowrap;flex:none}
+.refs s{color:var(--mut);margin-right:4px}.refs b{color:#b91c1c}
+.dates{font-size:12px;color:var(--mut)}
+.mets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:auto;padding-top:8px;border-top:1px solid #f1f2f3}
+.mets div{font-size:11px;color:var(--mut)}.mets b{display:block;font-size:13.5px;color:var(--ink)}
+.plvl{display:flex;flex-direction:column;gap:6px}
+.plvl button{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.plvl button:hover{border-color:var(--g5)}
+.row2{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.cal{padding:6px 14px 14px;overflow-x:auto}
+.calg{min-width:860px}
+.calh,.calr{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:stretch}
+.days{display:grid}
+.days span{text-align:center;font-size:11px;color:var(--mut);padding:4px 0;line-height:1.2}
+.days span b{display:block;font-size:12.5px;color:var(--ink)}
+.days span.we{background:#f3f4f6}
+.calr{border-top:1px solid var(--line);min-height:58px}
+.calr .lab{font-weight:700;font-size:13.5px;display:flex;flex-direction:column;justify-content:center}
+.calr .lab small{font-weight:500;color:var(--mut);font-size:11.5px}
+.lane{position:relative;cursor:copy}
+.lane .bgd{position:absolute;inset:0;display:grid;pointer-events:none}
+.lane .bgd i{border-left:1px solid #f1f2f3}.lane .bgd i.we{background:#f7f7f8}
+.bar2{position:absolute;top:7px;bottom:7px;border-radius:9px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);box-shadow:0 2px 6px #0000001a;padding:3px 8px;font-size:12.5px;cursor:grab;touch-action:none;user-select:none;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
+.bar2 b{overflow:hidden;text-overflow:ellipsis}.bar2 span{color:var(--mut);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.bar2 .h{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize}.bar2 .h.l{left:-6px}.bar2 .h.r{right:0}
+.bar2 .h::after{content:"";position:absolute;top:30%;bottom:30%;left:4px;width:2px;border-radius:1px;background:#9ca3af}
+.bar2:hover{box-shadow:0 4px 12px #00000026}
+.bar2.dim{opacity:.25}
+.bar2.bac{background:#fffbeb}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:500px;max-width:100vw;background:#fff;z-index:45;box-shadow:-10px 0 30px #0003;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--tg);color:#fff}
+.drawer .dh.bac{background:#facc15;color:#422006}.drawer .dh.autre{background:#0f766e}
+.drawer .dh b{font-size:17px}.drawer .dh small{display:block;font-size:12.5px;opacity:.9}
+.drawer .dh button{margin-left:auto;border:0;background:#ffffff30;color:inherit;width:36px;height:36px;border-radius:9px;font-size:20px;cursor:pointer}
+.drawer form{padding:16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.drawer label{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.drawer input,.drawer select{font:inherit;font-size:14px;border:1px solid #d1d5db;border-radius:9px;padding:8px 10px;color:var(--ink);background:#fff;min-height:40px;width:100%}
+.drawer .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.drawer .est{background:var(--g0);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;justify-content:space-between}
+.drawer .row2{display:flex;gap:8px;flex-wrap:wrap}
+.btn.red{background:#fff;color:#b91c1c;border:1px solid #fca5a5}
+.scrim{position:fixed;inset:0;background:#0003;z-index:44;display:none}.scrim.open{display:block}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+@media(prefers-reduced-motion:reduce){.pc,.toast{transition:none}}
+
+.aiw{position:fixed;inset:0;background:#0f172a66;z-index:50;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.aiw.open{display:flex}
+.aibox{background:#fff;border-radius:16px;width:min(980px,100%);box-shadow:0 20px 60px #0004;outline:none;display:flex;flex-direction:column;max-height:92vh}
+.aih{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 20px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#f5f3ff,#effaf3);border-radius:16px 16px 0 0}
+.aih h2{margin:2px 0 0;font-size:21px}.aik{font-size:12.5px;font-weight:700;color:#6d28d9;text-transform:uppercase;letter-spacing:.06em}
+.aih .x{border:0;background:none;font-size:26px;cursor:pointer;color:var(--mut);width:40px;height:40px;border-radius:10px}.aih .x:hover{background:#0000000d}
+.aibody{padding:16px 20px;overflow:auto}
+.ains{background:#faf5ff;border:1px solid #e9d5ff;border-radius:12px;padding:10px 14px;font-size:14px}
+.ains h4{margin:0 0 4px;font-size:13px;color:#6d28d9}.ains ul{margin:0;padding-left:18px}.ains li{margin:3px 0}
+.aisum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.aisum div{background:var(--g0);border-radius:10px;padding:8px 12px}.aisum b{display:block;font-size:19px;color:var(--g8)}.aisum span{font-size:12.5px;color:var(--mut)}
+@media(max-width:640px){.aisum{grid-template-columns:1fr 1fr}}
+.ailist{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.aip{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.aip.ok{background:#f0fdf4;border-color:#bbf7d0;border-left-color:var(--c)}.aip.no{opacity:.55}
+.aitop{display:flex;align-items:center;gap:8px;font-size:12.5px;flex-wrap:wrap}
+.aitop .sl{font-weight:800;color:#fff;background:#7c3aed;border-radius:6px;padding:1px 7px}.aitop .sl.bac{background:#ca8a04}.aitop .sl.autre{background:#0369a1}
+.aitop .z{color:var(--mut)}.aitop .cf{margin-left:auto;font-weight:600}
+.ait{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ait b{font-size:16px}.ait .mk{font-weight:800;font-size:13px;background:#111827;color:#fff;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.aib{font-size:13px;color:var(--mut)}
+.ainum{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.ainum b{color:var(--ink)}
+.aip ul.aiy{margin:2px 0;padding-left:18px;font-size:13px;color:#374151}.aip li{margin:2px 0}
+.aiact{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.lnk{border:0;background:none;color:var(--g7);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 6px;text-decoration:underline;text-underline-offset:2px}
+.aidone{font-weight:700;color:#15803d;font-size:13.5px}.aidone.no{color:var(--mut)}
+.aiempty{color:var(--mut)}
+.aift{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut);flex-wrap:wrap}.aift .grow{flex:1}
+.aibtn{border:1px solid #c4b5fd;background:linear-gradient(90deg,#f5f3ff,#fff);color:#5b21b6;border-radius:10px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-height:38px}
+.aibtn:hover{background:#ede9fe}
+.aicard{background:linear-gradient(135deg,#f5f3ff,#effaf3)!important;border-color:#ddd6fe!important}
+.aicard p{margin:4px 0 10px;font-size:13.5px;color:#374151}
+.rx{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fafafa;display:flex;flex-direction:column;gap:8px}
+.rxh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.rxh span{font-size:12.5px;color:var(--mut)}
+.rxl{display:flex;flex-direction:column;gap:6px}
+.rxr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px;align-items:end}
+.rxr input{font:inherit;font-size:13.5px!important;border:1px solid #d1d5db;border-radius:8px;padding:6px 8px!important;min-height:36px!important;width:100%;color:var(--ink);background:#fff}
+.rxr .c{grid-column:span 4;font-variant-numeric:tabular-nums}.rxr .n{grid-column:span 8}
+.rxr label{display:flex!important;flex-direction:column;gap:2px!important;font-size:11px!important;color:var(--mut)}
+.rxr .rxop,.rxr .rxnp{grid-column:span 3}.rxr .rxrm{grid-column:span 2}.rxr .rxq{grid-column:span 3}.rxr .rxq input{font-weight:700;color:var(--g8)}
+.rxt{font-size:13px;color:#374151;background:var(--g0);border-radius:9px;padding:7px 10px}
+
+.rxr .rxop input{text-decoration:line-through;color:var(--mut)}.rxr .rxnp input{font-weight:700}.rxr .rxrm input{color:#b91c1c;font-weight:700}
+.rxr .x{grid-column:span 1;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;height:36px;border-radius:8px;padding:0}.rxr .x:hover{background:#fee2e2;color:#b91c1c}
+.rxa{position:relative}.rxa input{width:100%;font:inherit;font-size:14px;border:1px dashed var(--g5);border-radius:9px;padding:8px 10px;min-height:40px;background:#fff}
+.rxs{display:flex;flex-direction:column;margin-top:4px;background:#fff;border-radius:9px;overflow:hidden}
+.rxs:not(:empty){border:1px solid var(--line);box-shadow:0 6px 18px #0001}
+.rxs button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;border-bottom:1px solid #f3f4f6;background:#fff;padding:8px 10px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.rxs button:hover,.rxs button:focus{background:var(--g0)}.rxs small{display:block;color:var(--mut);font-size:12px}
+.rxe{font-size:13px;color:var(--mut);padding:6px 4px}
+.rxall{align-self:flex-start;border:0;background:none;color:var(--g7);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:2px 0}
+
+.ord{border-top:1px solid var(--line);padding:9px 0;display:flex;flex-direction:column;gap:4px}.ord:first-child{border-top:0;padding-top:0}
+.ord .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ord .h b{font-size:14px}
+.ord .when{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.ord .when.now{background:#fee2e2;color:#b91c1c}.ord .when.soon{background:#fef3c7;color:#92400e}.ord .when.done{background:#dcfce7;color:#166534}
+.ord .t{font-size:12.5px;color:var(--mut)}
+.ord button{align-self:flex-start;border:0;background:none;color:var(--g7);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:3px 0;text-decoration:underline;text-underline-offset:2px}
+.otab{width:100%;border-collapse:collapse;font-size:13.5px}.otab th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:6px;border-bottom:1px solid var(--line)}.otab td{padding:6px;border-bottom:1px solid #f3f4f6}
+.otab td.n,.otab th.n{text-align:right}.otab input{width:70px;font:inherit;font-size:14px;font-weight:700;border:1px solid #d1d5db;border-radius:8px;padding:5px 7px;text-align:right}
+.otip{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:10px}
+.recap{position:fixed;inset:0;background:#e5e7eb;z-index:55;display:none;flex-direction:column}.recap.open{display:flex}
+.rbar{display:flex;gap:8px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}.rbar b{font-size:16px}.rbar .grow{flex:1}
+.rdoc{overflow:auto;padding:20px 12px}
+.rpage{background:#fff;max-width:820px;margin:0 auto;padding:28px 32px;box-shadow:0 4px 20px #0002;color:#111827}
+.rpage h1{margin:0;font-size:24px;color:var(--g8)}.rpage .rsub{color:var(--mut);font-size:13.5px;margin-bottom:14px}
+.rpage h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--g7);border-bottom:2px solid var(--g1);padding-bottom:4px;margin:20px 0 10px}
+.rop{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}
+.rop .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.rop .hd b{font-size:16px}.rop .hd .sl{font-size:12.5px;font-weight:700;color:#fff;background:#7c3aed;border-radius:6px;padding:1px 7px;margin-right:6px}.rop .hd .sl.bac{background:#ca8a04}.rop .hd .sl.autre{background:#0369a1}
+.rop .mt{font-size:12.5px;color:var(--mut);margin:2px 0 6px}
+.rop table{width:100%;border-collapse:collapse;font-size:13px}.rop td{padding:3px 4px;border-bottom:1px dashed #e5e7eb}.rop td.p{text-align:right;white-space:nowrap}.rop s{color:var(--mut);margin-right:6px}.rop td b{color:#b91c1c}
+.rop .arg{margin-top:7px;background:var(--g0);border-radius:8px;padding:7px 10px;font-size:13.5px}.rop .arg b{color:var(--g8)}
+.rop .obj{font-size:12.5px;color:#374151;margin-top:5px}
+.rl2{margin:0;padding-left:20px;font-size:13.5px}.rl2 li{margin:3px 0}
+@media print{
+ body>*:not(#recap){display:none!important}
+ .recap{position:static;display:block!important;background:#fff}.rbar{display:none}.rdoc{padding:0;overflow:visible}
+ .rpage{box-shadow:none;max-width:none;padding:0}
+ @page{size:A4;margin:12mm}
+}
+</style></head><body>
+__HEADER__
+<div class="bar">
+  <div class="title">Plan promo<small id="sub"></small></div>
+  <div class="grow"></div>
+  <button class="aibtn" id="bRecap" style="border-color:var(--g5);color:var(--g7);background:#fff">📋 Récap équipe</button>
+  <div class="seg" id="views"><button data-v="month" class="on">Mois</button><button data-v="year">Année</button></div>
+</div>
+<div class="chips" id="chips"></div>
+<div id="year" hidden><div class="card boardwrap"><div class="board" id="board"></div></div>
+<p class="note">Cliquez sur une carte pour la modifier, ou glissez-la vers un autre mois ou un autre emplacement. Cliquez sur une case vide pour qu'une opération adaptée à la saison vous soit proposée, et sur un mois pour l'ouvrir en grand.</p></div>
+<div id="monthv">
+<div class="card mnav"><button class="btn ghostb" id="prev" aria-label="Mois précédent">‹</button><div class="mchips" id="mchips"></div><button class="btn ghostb" id="next" aria-label="Mois suivant">›</button></div>
+<div class="month">
+ <div class="mainc">
+  <div class="card kband" id="kband"></div>
+  <div class="card"><div class="sh">Têtes de gondole <em id="n-tg"></em></div><div class="mgrid" id="g-tg"></div></div>
+  <div class="card"><div class="sh">Bacs soldeurs <em id="n-bac"></em></div><div class="mgrid" id="g-bac"></div></div>
+  <div class="card"><div class="sh">Autres offres <em id="n-autre"></em></div><div class="mgrid" id="g-autre"></div></div>
+  <div class="card"><div class="sh">Calendrier du mois <span style="font-weight:400;font-size:12.5px;color:var(--mut)">· glissez une barre pour décaler, tirez ses bords pour la durée, cliquez pour modifier</span></div><div class="cal"><div class="calg" id="cal"></div></div></div>
+ </div>
+ <aside style="display:flex;flex-direction:column;gap:12px">
+  <div class="card sec aicard" id="maicard"></div>
+  <div class="card sec"><h3>PLV à préparer</h3><div class="plvl" id="mplv"></div></div>
+  <div class="card sec"><h3>Univers mis en avant</h3><div class="cov" id="mcov"></div></div>
+  <div class="card sec"><h3>📦 Commandes à anticiper</h3><div id="morders"></div></div>
+  <div class="card sec"><h3>Conseils de saison</h3><ul class="tips" id="mtips" style="margin:0;padding-left:18px"></ul></div>
+ </aside>
+</div></div>
+<p class="note" style="padding-top:0">Aperçu de démonstration : opérations et chiffres fictifs, rien n'est enregistré.</p>
+<div class="toast" id="toast"></div>
+<div class="scrim" id="scrim"></div>
+<div class="aiw" id="ordw"><div class="aibox" tabindex="-1" role="dialog" aria-label="Préparer la commande" style="width:min(760px,100%)"></div></div>
+<div class="recap" id="recap"><div class="rbar"><b>Récap équipe</b><span class="grow"></span><button class="btn ghostb" data-rmonth="-1" aria-label="Mois précédent">‹</button><button class="btn ghostb" data-rmonth="1" aria-label="Mois suivant">›</button><button class="btn" data-rprint>🖨 Imprimer</button><button class="btn ghostb" data-rclose>Fermer</button></div><div class="rdoc" id="rdoc"></div></div>
+<div class="aiw" id="aiw"><div class="aibox" tabindex="-1" role="dialog" aria-label="Assistant plan promo"></div></div>
+<div class="drawer" id="drawer" role="dialog" aria-label="Modifier la promotion"><div class="dh" id="dh"></div><form id="df"></form></div>
+__BNAV__
+<script>
+{
+const PT=window.__PT__||null,PTD=(PT&&PT.docs)||{};
+const ptLast={},ptGet={};
+function ptSave(k,v){if(!PT)return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
+function ptWatch(k,fn){if(!PT)return;ptGet[k]=fn;if(PTD[k]!==undefined)ptLast[k]=JSON.stringify(PTD[k])}
+function ptFlush(){for(const k in ptGet)try{ptSave(k,ptGet[k]())}catch(e){}}
+if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
+const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
+const YEAR=PT?(()=>{const d=new Date();return d.getMonth()===11?d.getFullYear()+1:d.getFullYear()})():2027;
+const U={derm:["Dermatologie","#0ea5e9"],hyg:["Hygiène","#14b8a6"],bebe:["Bébé / Maman","#f472b6"],nat:["Santé naturelle","#65a30d"],micro:["Micronutrition","#f59e0b"],otc:["Conseil OTC","#2563eb"],sol:["Solaire","#ea580c"]};
+const SLOTS=[{id:"t1",l:"TG 1",k:"tg",z:"Entrée"},{id:"t2",l:"TG 2",k:"tg",z:"Allée derm."},{id:"t3",l:"TG 3",k:"tg",z:"Allée bébé"},{id:"t4",l:"TG 4",k:"tg",z:"Centre"},{id:"t5",l:"TG 5",k:"tg",z:"Comptoir"},{id:"b1",l:"Bac 1",k:"bac",z:"Allée centrale"},{id:"b2",l:"Bac 2",k:"bac",z:"Entrée"},{id:"v1",l:"Vitrine",k:"autre",z:"Vitrine rue"},{id:"c1",l:"Comptoir",k:"autre",z:"Caisse / comptoir"},{id:"p1",l:"Présentoir",k:"autre",z:"Présentoir de sol"},{id:"o1",l:"Offre lot",k:"autre",z:"Multi-achat"},{id:"s1",l:"Communication",k:"autre",z:"SMS / réseaux sociaux"}];
+if(PT&&Array.isArray(PTD.plan)&&PTD.plan.length){const A=SLOTS.filter(x=>x.k==="autre");SLOTS.length=0;PTD.plan.filter(e=>e.k==="tg"||e.k==="bac").sort((a,b)=>(a.k===b.k?0:a.k==="tg"?-1:1)||(parseInt(a.l.replace(/\D/g,""))||0)-(parseInt(b.l.replace(/\D/g,""))||0)).forEach(e=>SLOTS.push({id:e.id,l:e.l,k:e.k,z:e.z||""}));A.forEach(x=>SLOTS.push(x))}
+const KIND={tg:"Têtes de gondole",bac:"Bacs soldeurs",autre:"Autres offres"};
+const MONTHS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const SEASON=["Hiver, virus, peaux sèches","Fin d'hiver, ORL, capillaire","Printemps, minceur, allergies","Allergies, détox, beauté","Solaire, minceur, voyage","Solaire, voyage, jambes légères","Été, solaire, piqûres","Rentrée anticipée, solaire","Rentrée, capillaire, immunité","Immunité, peaux, ORL","Hiver, coffrets, immunité","Fêtes, coffrets, maux d'hiver"];
+const TIPS=[["Mettez l'immunité à l'entrée : c'est le premier réflexe d'achat en janvier.","Les peaux sèches tirent la dermato, gardez une TG dédiée.","Bac déstockage : écoulez les coffrets de Noël restants."],["L'ORL reste fort jusqu'à mi-mars.","La chute de cheveux saisonnière démarre : bonne période pour le capillaire."],["Lancez la minceur dès la mi-mars, avant le pic d'avril.","Préparez les allergies : antihistaminiques et sérum physiologique."]];
+const DIM=m=>new Date(YEAR,m+1,0).getDate();
+const D=(m,s,t,b,u,d,ca,mg,ds=1,de)=>({id:m+"-"+s,m,s,t,b,u,d,ca,mg,ds,de:de||DIM(m)});
+let OPS=[
+ D(0,"t1","Immunité & Hiver","Arkopharma, Pileje","nat",20,1065,446),D(0,"t2","Peaux sèches","La Roche-Posay, Avène","derm",15,2105,887),D(0,"t3","Bébé & Enfant","Mustela, Physiomer","bebe",20,1120,470),D(0,"t4","Vitalité","Pileje, Berocca","micro",15,980,412,11,31),D(0,"t5","Maux d'hiver","Humex, Strepsils","otc",10,1540,520,1,24),D(0,"b1","Déstockage coffrets","Nuxe, Caudalie","derm",30,640,150,2,16),D(0,"b2","Petits prix hiver","Mercurochrome","hyg",20,420,130),
+ D(1,"t1","ORL & Respiration","Puressentiel, Physiomer","nat",15,980,410,1,21),D(1,"t2","Capillaire anti-chute","Ducray, Klorane","derm",20,860,365),D(1,"t3","Hydratation bébé","Mustela","bebe",15,720,300),D(1,"t5","Gorge & toux","Strepsils, Drill","otc",10,1310,450),D(1,"b1","Fin de saison hiver","Humex","otc",30,380,90,15,28),
+ D(2,"t1","Allergies","Physiomer, Cetirizine","otc",10,1180,400),D(2,"t2","Soins visage printemps","Avène, Bioderma","derm",15,1720,720),D(2,"t4","Minceur printemps","XLS Medical, Arkopharma","micro",20,1540,620),D(2,"b2","Petits prix printemps","Klorane","hyg",20,410,120),
+ D(3,"t1","Détox & Drainage","Arkopharma, Pileje","nat",20,1010,430),D(3,"t2","Anti-taches","La Roche-Posay","derm",15,1280,540),D(3,"t4","Minceur","XLS Medical","micro",20,1620,650),
+ D(4,"t1","Solaire famille","La Roche-Posay, Avène","sol",15,2450,1020),D(4,"t4","Jambes légères","Juvamine, Arkopharma","micro",15,890,370),
+ D(5,"t1","Solaire","Bioderma, Uriage","sol",15,2780,1160),D(5,"t3","Solaire enfant","Mustela, Avène","sol",15,1350,560),D(5,"t5","Trousse voyage","Mercalm, Biafine","otc",10,1180,410),
+ D(6,"t1","Anti-moustiques","Insect Ecran, Cinq sur Cinq","otc",10,1240,450),D(6,"t2","Après-soleil","Biafine, Avène","sol",15,1050,440),
+ D(7,"t1","Solaire fin de saison","Bioderma","sol",30,1160,330),
+ D(8,"t1","Rentrée & Immunité","Pileje, Berocca","micro",15,1290,540),D(8,"t3","Poux & rentrée","Pouxit, Paranix","otc",10,980,350),
+ D(9,"t1","Immunité","Arkopharma","nat",20,1180,490),D(9,"t2","Peaux sensibles","Avène","derm",15,1640,690),
+ D(10,"t1","Coffrets beauté","Nuxe, Caudalie","derm",0,2380,950),D(10,"t5","Maux d'hiver","Humex","otc",10,1420,480),
+ D(11,"t1","Coffrets de Noël","Nuxe, Caudalie, Weleda","derm",0,3120,1250),D(11,"t2","Lèvres & mains","Avène, Neutrogena","derm",15,860,350),D(11,"t5","Gorge & toux","Strepsils","otc",10,1500,510)];
+OPS.push(
+ Object.assign(D(0,"v1","Vitrine hiver","Arkopharma, Avène","nat",0,900,380),{mk:"mea"}),Object.assign(D(0,"c1","Pastilles gorge","Strepsils, Drill","otc",0,620,230),{mk:"2e50"}),Object.assign(D(0,"o1","Lot sérum physiologique","Physiomer, Stérimar","bebe",0,540,210),{mk:"3p2"}),Object.assign(D(0,"s1","SMS clients fidèles : immunité","Arkopharma","nat",15,450,200,8,20),{mk:"rem"}),
+ Object.assign(D(1,"v1","Saint-Valentin beauté","Nuxe, Caudalie","derm",0,1100,470,1,14),{mk:"cad"}),Object.assign(D(1,"c1","Gorge & toux","Strepsils, Drill","otc",0,560,200),{mk:"2e50"}),Object.assign(D(1,"s1","Newsletter ORL","Puressentiel","nat",0,300,130),{mk:"mea"}),
+ Object.assign(D(2,"v1","Minceur printemps","XLS Medical","micro",0,950,400),{mk:"mea"}),Object.assign(D(2,"p1","Présentoir allergies","Physiomer, Zyrtecset","otc",10,780,260),{mk:"rem"}),Object.assign(D(2,"o1","Duo capillaire","Ducray","derm",0,520,220),{mk:"lot"}),
+ Object.assign(D(4,"v1","Solaire","La Roche-Posay","sol",0,1300,540),{mk:"mea"}),Object.assign(D(5,"p1","Présentoir solaire","Avène, Bioderma","sol",15,1400,560),{mk:"rem"}),Object.assign(D(11,"v1","Vitrine de Noël","Nuxe, Caudalie","derm",0,1800,740),{mk:"mea"}),Object.assign(D(11,"o1","Coffrets 3 pour 2","Weleda","derm",0,900,360),{mk:"3p2"}));
+const REFS={"Immunité & Hiver":[["Arkopharma Azinc Vitalité 30",12.9],["Pileje Lactibiane Défenses",16.5],["Arkogélules Échinacée",9.9]],"Peaux sèches":[["La Roche-Posay Lipikar Baume 400 ml",21.9],["Avène XeraCalm Baume 400 ml",22.5],["Avène Cold Cream Crème mains",7.9]],"Bébé & Enfant":[["Mustela Hydra Bébé 300 ml",11.9],["Physiomer Bébé 115 ml",9.9]],"Vitalité":[["Berocca Boost 28",12.5],["Pileje Magnésium 30",14.9]],"Maux d'hiver":[["Humex Rhume 16 cp",7.9],["Strepsils Miel Citron 24",7.9]],"Déstockage coffrets":[["Nuxe coffret Prodigieux",29.9],["Caudalie coffret Vinoperfect",34.9]],"Petits prix hiver":[["Mercurochrome stick lèvres",3.9],["Mercurochrome crème mains",4.5]],"Vitrine hiver":[["Arkopharma Azinc Vitalité 30",12.9],["Avène Cold Cream 100 ml",13.9]],"Pastilles gorge":[["Strepsils Miel Citron 24",7.9],["Drill Miel Rosat 24",6.9]],"Lot sérum physiologique":[["Physiomer unidoses 40",6.9],["Stérimar Bébé 100 ml",9.5]],"SMS clients fidèles : immunité":[["Arkopharma Azinc Vitalité 30",12.9]]};
+// ===== Références d'une opération : code CIP/EAN, désignation, ancien et nouveau prix, remise =====
+const RCAT=(()=>{const L=[["Arkopharma Azinc Vitalité 30 gél.",12.9],["Pileje Lactibiane Défenses 30",16.5],["Arkogélules Échinacée 45",9.9],["La Roche-Posay Lipikar Baume AP+M 400 ml",21.9],["Avène XeraCalm A.D Baume 400 ml",22.5],["Avène Cold Cream Crème mains 50 ml",7.9],["Mustela Hydra Bébé 300 ml",11.9],["Physiomer Bébé 115 ml",9.9],["Berocca Boost 28 cp",12.5],["Pileje Magnésium 30",14.9],["Humex Rhume 16 cp",7.9],["Strepsils Miel Citron 24 past.",7.9],["Drill Miel Rosat 24 past.",6.9],["Nuxe Coffret Prodigieux",29.9],["Caudalie Coffret Vinoperfect",34.9],["Mercurochrome Stick lèvres",3.9],["Mercurochrome Crème mains",4.5],["Physiomer Normal 135 ml",11.5],["Stérimar Nez sec 100 ml",9.5],["Puressentiel Spray assainissant 200 ml",14.9],["Ducray Anaphase+ Shampooing 400 ml",15.9],["Klorane Shampooing Quinine 400 ml",13.9],["Bioderma Sensibio H2O 500 ml",17.9],["La Roche-Posay Cicaplast B5+ 100 ml",15.5],["Avène Cicalfate+ 100 ml",14.9],["Nuxe Huile Prodigieuse 100 ml",32.9],["XLS Medical Capteur 3 graisses 120",59.9],["Arkopharma Euphytose 120 cp",14.9],["Supradyn Intensia 30 cp",13.9],["Elgydium Protection caries 75 ml",4.9],["Mustela Gel lavant 500 ml",13.9],["SVR Topialyse Baume Protect+ 400 ml",24.99],["Vaseline Original 100 ml",3.99],["Biafine Émulsion 186 g",9.9],["Juvamine Jambes légères 30",11.9]];
+ return L.map(([n,p],i)=>({c:"34009"+String(30000000+((i+7)*7919*131)%69999999).padStart(8,"0"),n,p}))})();
+if(PT&&PT.catalogue&&PT.catalogue.length){RCAT.length=0;PT.catalogue.forEach(x=>RCAT.push(x))}
+const rf2=n=>n==null||isNaN(n)?"":n.toFixed(2).replace(".",",");
+const rnum=v=>{const n=parseFloat(String(v).replace(/\s|€/g,"").replace(",","."));return isFinite(n)?n:null};
+const rEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rNorm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+// convertit l'ancien format [nom, prix] en ligne complète
+function toRef(r,d,mk){if(!Array.isArray(r))return r;const [n,p]=r;const k=RCAT.find(x=>rNorm(x.n).startsWith(rNorm(n).slice(0,18)));return{c:k?k.c:"",n,op:p,np:mk==="rem"&&d?+(p*(1-d/100)).toFixed(2):p,man:false}}
+function RefsEditor(host,refs,opt){const R=refs.map(r=>({...r}));let D=opt.d||0,MK=opt.mk||"rem";
+ const auto=r=>MK==="rem"&&D?+(r.op*(1-D/100)).toFixed(2):r.op;
+ const rem=r=>r.op&&r.np!=null&&r.np<r.op?Math.round((1-r.np/r.op)*100):0;
+ function row(r,i){return`<div class="rxr" data-i="${i}"><input class="c" data-f="c" value="${rEsc(r.c)}" placeholder="Code CIP / EAN" inputmode="numeric" aria-label="Code CIP ou EAN"><input class="n" data-f="n" value="${rEsc(r.n)}" placeholder="Désignation" aria-label="Désignation">
+  <label class="rxop"><span>Ancien prix</span><input data-f="op" value="${rf2(r.op)}" inputmode="decimal"></label><label class="rxnp"><span>Nouveau prix</span><input data-f="np" value="${rf2(r.np)}" inputmode="decimal"></label><label class="rxrm"><span>Remise</span><input data-f="rm" value="${rem(r)?"-"+rem(r)+" %":""}" inputmode="numeric"></label><label class="rxq"><span>Qté cdée</span><input data-f="q" value="${r.q??""}" inputmode="numeric" placeholder="0"></label><button type="button" class="x" data-rx="${i}" aria-label="Retirer la référence">×</button></div>`}
+ const tot=()=>({q:R.reduce((t,r)=>t+(r.q||0),0),ttc:R.reduce((t,r)=>t+(r.q||0)*(r.np??r.op??0),0)});
+ function chg(){const t=tot();const el=host.querySelector(".rxt");if(el)el.innerHTML=t.q?`<b>${t.q} unités commandées</b> sur ${R.filter(r=>r.q).length} référence${R.filter(r=>r.q).length>1?"s":""} · CA si tout est vendu : <b>${Math.round(t.ttc/1.2).toLocaleString("fr-FR")} € HT</b>`:"Indique la quantité commandée pour chaque référence.";if(opt.onChange)opt.onChange(t)}
+ function draw(){host.innerHTML=`<div class="rxh"><b>Références</b><span>${R.length} produit${R.length>1?"s":""}</span></div><div class="rxl">${R.map(row).join("")||`<div class="rxe">Aucune référence. Ajoute-les par code ou par nom.</div>`}</div>
+  <div class="rxa"><input type="search" placeholder="＋ Ajouter : code CIP / EAN ou nom du produit" aria-label="Ajouter une référence" autocomplete="off"><div class="rxs"></div></div>
+  <div class="rxt"></div>
+  ${R.length&&MK==="rem"&&D?`<button type="button" class="rxall">Appliquer -${D} % à toutes les références</button>`:""}`}
+ function sugg(q){const s=host.querySelector(".rxs");const t=rNorm(q.trim());if(!t){s.innerHTML="";return}
+  const L=RCAT.filter(x=>x.c.includes(t.replace(/\s/g,""))||rNorm(x.n).includes(t)).slice(0,6);
+  const code=/^\d{7,13}$/.test(t.replace(/\s/g,""))&&!L.length;
+  s.innerHTML=L.map(x=>`<button type="button" data-add="${x.c}"><span>${rEsc(x.n)}<small>${x.c}</small></span><b>${rf2(x.p)} €</b></button>`).join("")+(code?`<button type="button" data-code="${rEsc(t.replace(/\s/g,""))}"><span>Ajouter le code ${rEsc(t)}<small>produit hors catalogue : saisis la désignation et le prix</small></span></button>`:"")+(!L.length&&!code?`<div class="rxe">Aucun produit trouvé.</div>`:"")}
+ host.addEventListener("input",e=>{const a=e.target.closest(".rxa input");if(a){sugg(a.value);return}
+  const el=e.target.closest("[data-f]");if(!el)return;const i=+el.closest(".rxr").dataset.i,r=R[i],f=el.dataset.f;const rw=el.closest(".rxr");
+  if(f==="c"||f==="n")r[f]=el.value;
+  if(f==="q"){r.q=Math.max(0,parseInt(el.value)||0);chg();return}
+  if(f==="op"){r.op=rnum(el.value);if(!r.man)r.np=auto(r);rw.querySelector('[data-f="np"]').value=rf2(r.np)}
+  if(f==="np"){r.np=rnum(el.value);r.man=true}
+  if(f==="rm"){const mm=el.value.match(/\d+([.,]\d+)?/g);const p=Math.min(95,mm?rnum(mm[mm.length-1]):0);if(r.op!=null){r.np=+(r.op*(1-p/100)).toFixed(2);r.man=true;rw.querySelector('[data-f="np"]').value=rf2(r.np)}return}
+  rw.querySelector('[data-f="rm"]').value=rem(r)?"-"+rem(r)+" %":"";chg()});
+ host.addEventListener("click",e=>{const x=e.target.closest("[data-rx]");if(x){R.splice(+x.dataset.rx,1);draw();chg();return}
+  const ad=e.target.closest("[data-add]");if(ad){const k=RCAT.find(y=>y.c===ad.dataset.add);if(R.some(r=>r.c===k.c)){toastR("Cette référence est déjà dans la liste.");return}const r={c:k.c,n:k.n,op:k.p,man:false};r.np=auto(r);R.push(r);draw();chg();host.querySelector(".rxa input").focus();return}
+  const cd=e.target.closest("[data-code]");if(cd){R.push({c:cd.dataset.code,n:"",op:null,np:null,man:false});draw();host.querySelectorAll(".rxr .n")[R.length-1].focus();return}
+  if(e.target.closest(".rxall")){R.forEach(r=>{r.man=false;r.np=auto(r)});draw();chg()}});
+ host.addEventListener("focusin",e=>{const el=e.target.closest('[data-f="rm"],[data-f="op"],[data-f="np"],[data-f="q"]');if(el)setTimeout(()=>el.select(),0)});
+ host.addEventListener("focusout",e=>{const el=e.target.closest('[data-f="rm"]');if(el){const r=R[+el.closest(".rxr").dataset.i];const v=r.op&&r.np!=null&&r.np<r.op?Math.round((1-r.np/r.op)*100):0;el.value=v?"-"+v+" %":""}});
+ host.addEventListener("keydown",e=>{const a=e.target.closest(".rxa input");if(a&&e.key==="Enter"){e.preventDefault();const b=host.querySelector(".rxs button");if(b)b.click()}});
+ function toastR(s){if(typeof toast==="function")toast(s)}
+ draw();chg();
+ return{tot,get:()=>R.filter(r=>r.c||r.n).map(r=>({...r,np:r.np==null?r.op:r.np})),sync(d,mk){D=+d||0;MK=mk||MK;R.forEach(r=>{if(!r.man)r.np=auto(r)});draw();chg()}}}
+
+function affLink(o){return "affiche.html#op="+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+const MKL={rem:"Remise",["2e50"]:"2e à -50 %",["3p2"]:"3 pour 2",lot:"Lot / duo",cad:"Cadeau offert",mea:"Mise en avant"};
+const PLV=["À commander","Commandée","Reçue","Posée"],PLVC=["#b91c1c","#d97706","#0369a1","#15803d"];
+function enrich(o){const sl=SLOTS.find(x=>x.id===o.s);if(!o.mk)o.mk=o.d?"rem":"mea";if(!o.refs)o.refs=REFS[o.t]||o.b.split(", ").filter(Boolean).map((b,i)=>[b+" (sélection)",[9.9,12.5,7.9][i%3]]);o.refs=o.refs.map(r=>toRef(r,o.d,o.mk));{const tt=o.refs.reduce((t,r)=>t+(r.np??r.op),0)||1;o.refs.forEach(r=>{if(r.q==null)r.q=Math.max(6,Math.min(120,Math.round(o.ca*1.2/tt/6)*6||6))})}
+ if(o.coop==null)o.coop=sl.k==="tg"?Math.round(o.ca*.08):sl.k==="autre"&&o.mk!=="rem"?Math.round(o.ca*.05):0;
+ if(o.plv==null){const hsh=[...o.t].reduce((a,c)=>a+c.charCodeAt(0),0);o.plv=o.m===0?[3,2,3,1,3,0,2][hsh%7]:o.m===1?[1,0,1][hsh%3]:0}return o}
+let PTOTHER=[];
+if(PT&&Array.isArray(PTD.ops)){OPS=[];PTD.ops.forEach(c=>{if(c.y!==YEAR||!SLOTS.some(x=>x.id===c.s)||OPS.some(o=>o.m===c.m&&o.s===c.s)){PTOTHER.push(c);return}const {y,...r}=c;OPS.push({...r,id:c.m+"-"+c.s})})}
+else OPS=OPS.filter(o=>SLOTS.some(x=>x.id===o.s));
+OPS.forEach(enrich);
+ptWatch("ops",()=>PTOTHER.concat(OPS.filter(o=>!o.isNew).map(o=>{const {id,isNew,...c}=o;const sl=SLOTS.find(x=>x.id===o.s);return{...c,y:YEAR,k:sl?sl.k:c.k}})));
+const SUGG={0:[["Sommeil & stress","Arkopharma, Euphytose","nat",15,820,340]],1:[["Vitamines","Berocca, Supradyn","micro",15,940,390],["Bébé ORL","Physiomer","bebe",15,640,260],["Petits prix","Mercurochrome","hyg",20,380,110]],2:[["Capillaire","Ducray","derm",20,780,330],["Bébé change","Mustela","bebe",15,690,280],["Fin de stock","Divers","hyg",30,350,80]],3:[["Beauté printemps","Nuxe","derm",15,1100,460],["Allergies","Physiomer","otc",10,980,330],["Bébé solaire","Mustela","bebe",15,820,340]],4:[["Minceur été","XLS Medical","micro",20,1300,520],["Voyage","Mercalm","otc",10,760,260],["Hygiène été","Klorane","hyg",15,640,240]],5:[["Jambes légères","Juvamine","micro",15,820,340],["Piqûres","Apaisyl","otc",10,640,220]],6:[["Solaire","La Roche-Posay","sol",15,2300,960],["Bébé été","Mustela","bebe",15,700,290]],7:[["Rentrée","Pileje","micro",15,900,380],["Poux","Pouxit","otc",10,820,290],["Capillaire","Ducray","derm",15,760,320]],8:[["Peaux sèches","Avène","derm",15,1500,630],["Petits prix","Mercurochrome","hyg",20,400,120]],9:[["ORL","Puressentiel","nat",15,960,400],["Bébé hiver","Mustela","bebe",15,760,310]],10:[["Immunité","Pileje","micro",15,1100,460],["Peaux sèches","La Roche-Posay","derm",15,1900,800]],11:[["Immunité","Arkopharma","nat",20,1080,450],["Bébé coffrets","Mustela","bebe",0,980,400]]};
+const OBJ=[8500,9000,7000,6600,6800,7400,5400,4200,6500,7000,8200,9800];
+let view="month",cur=0,filt=null;const NOW=PT?(YEAR===new Date().getFullYear()?new Date().getMonth():0):0; // aperçu : janvier 2027 = mois en cours
+const $=i=>document.getElementById(i);
+const eur=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const at=(m,s)=>OPS.find(o=>o.m===m&&o.s===s);
+const sum=(m,f)=>OPS.filter(o=>o.m===m).reduce((t,o)=>t+o[f],0);
+function toast(s){const t=$("toast");t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,2800)}
+function card(o){const c=U[o.u][1];return`<div class="pc${filt&&filt!==o.u?" dim":""}" data-op="${o.id}" style="--c:${c}" title="${esc(U[o.u][0])}">${o.d?`<span class="d">-${o.d}%</span>`:""}<div class="t">${esc(o.t)}</div><div class="s">${esc(o.b)}</div><div class="ca">${eur(o.ca)} prévus</div></div>`}
+$("chips").innerHTML=`<button class="chip on" data-u="">Tous les univers</button>`+Object.entries(U).map(([k,[n,c]])=>`<button class="chip" data-u="${k}"><em style="background:${c}"></em>${esc(n)}</button>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filt=b.dataset.u||null;[...$("chips").children].forEach(x=>x.classList.toggle("on",x===b));render()});
+function renderYear(){
+ let h=`<div class="corner"></div>`;
+ MONTHS.forEach((m,i)=>{const r=sum(i,"ca")/OBJ[i];h+=`<div class="colh${i===cur&&view==="month"?" on":""}" data-m="${i}" title="Ouvrir ${m}"><b>${m}</b><div class="sea">${esc(SEASON[i])}</div><div class="gauge${r<.75?" low":""}"><i style="width:${Math.min(100,r*100)}%"></i></div><div class="gv">${Math.round(r*100)} % de l'objectif</div></div>`});
+ for(const s of SLOTS){h+=`<div class="rowh">${s.l}<small>${s.z}</small></div>`;
+  MONTHS.forEach((m,i)=>{const o=at(i,s.id);h+=`<div class="cell${i===NOW?" cur":""}" data-m="${i}" data-s="${s.id}">${o?card(o):`<button class="free" aria-label="Proposer une opération ${s.l} en ${m}">+ Libre</button>`}</div>`})}
+ $("board").innerHTML=h;
+}
+const WD=["L","M","M","J","V","S","D"];
+function renderCal(){const m=cur,N=DIM(m);const cols=`repeat(${N},minmax(0,1fr))`;
+ const days=[...Array(N)].map((_,i)=>{const dw=(new Date(YEAR,m,i+1).getDay()+6)%7;return{d:i+1,w:WD[dw],we:dw>=5}});
+ let h=`<div class="calh"><span></span><div class="days" style="grid-template-columns:${cols}">${days.map(x=>`<span class="${x.we?"we":""}">${x.w}<b>${x.d}</b></span>`).join("")}</div></div>`;
+ for(const sl of SLOTS){const o=at(m,sl.id);h+=`<div class="calr"><div class="lab">${sl.l}<small>${sl.z}</small></div><div class="lane" data-s="${sl.id}"><div class="bgd" style="grid-template-columns:${cols}">${days.map(x=>`<i class="${x.we?"we":""}"></i>`).join("")}</div>${o?bar(o,N):""}</div></div>`}
+ $("cal").innerHTML=h}
+function bar(o,N){return`<div class="bar2${SLOTS.find(x=>x.id===o.s).k==="bac"?" bac":""}${filt&&filt!==o.u?" dim":""}" data-op="${o.id}" style="--c:${U[o.u][1]};left:${(o.ds-1)/N*100}%;width:calc(${(o.de-o.ds+1)/N*100}% - 2px)" title="${esc(o.t)} : du ${o.ds} au ${o.de} ${MONTHS[o.m].toLowerCase()}"><i class="h l" data-h="l"></i><b>${esc(o.t)}${o.d?" · -"+o.d+" %":""}</b><span>${o.ds} → ${o.de} ${MONTHS[o.m].slice(0,4).toLowerCase()}. · ${esc(o.b)}</span><i class="h r" data-h="r"></i></div>`}
+function mkLab(o){return o.mk==="rem"?(o.d?`-${o.d} %`:"Remise"):MKL[o.mk]}
+const f2=n=>n.toFixed(2).replace(".",",")+" €";
+function priceLine(o,x){const n=x.n,p=x.op||0;let r;if(o.mk!=="2e50"&&o.mk!=="3p2"&&x.np!=null&&x.np<p)r=`<s>${f2(p)}</s><b>${f2(x.np)}</b>`;else if(o.mk==="2e50")r=`<span>${f2(p)} · 2e <b>${f2(p/2)}</b></span>`;else if(o.mk==="3p2")r=`<span>3 pour <b>${f2(2*p)}</b></span>`;else r=`<span>${f2(p)}</span>`;return`<li><span>${esc(n)}</span><span>${r}</span></li>`}
+function bigCard(sl,o){const hd=`<div class="hd ${sl.k}"><span>${sl.l}</span><span style="font-weight:600;opacity:.9">${sl.z}</span></div>`;
+ if(!o)return`<div class="big empty">${hd}<div class="bd"><span>Libre en ${MONTHS[cur].toLowerCase()}</span><div class="row2"><button class="btn" data-new="${sl.id}">Programmer</button><button class="btn ghostb" data-fill="${sl.id}">Suggestion de saison</button></div></div></div>`;
+ return`<div class="big${filt&&filt!==o.u?" dim":""}" data-open="${o.id}" style="--c:${U[o.u][1]};cursor:pointer" title="Cliquer pour modifier">${hd}<div class="bd"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="mk ${o.mk==="mea"?"mea":o.mk==="cad"?"cad":""}">${esc(mkLab(o))}</span><span class="plv" style="color:${PLVC[o.plv]}" title="État de la PLV">PLV ${PLV[o.plv].toLowerCase()}</span></div>
+ <div class="t">${esc(o.t)}</div><div class="s">${esc(o.b)} · ${esc(U[o.u][0])}</div><div class="dates">Du ${o.ds} au ${o.de} ${MONTHS[o.m].toLowerCase()}${o.de-o.ds+1<DIM(o.m)?` (${o.de-o.ds+1} jours)`:""}</div>
+ <ul class="refs">${o.refs.slice(0,3).map(r=>priceLine(o,r)).join("")}${o.refs.length>3?`<li><span class="dates">+ ${o.refs.length-3} autres</span></li>`:""}</ul>
+ <div class="mets"><div><b>${o.refs.reduce((t,r)=>t+(r.q||0),0)}</b>Unités cdées</div><div><b>${eur(o.mg)}</b>Marge</div><div><b>${o.coop?eur(o.coop):"—"}</b>Particip. labo</div></div></div></div>`}
+function renderMonth(){
+ const m=cur,ops=OPS.filter(o=>o.m===m);$("sub").textContent=MONTHS[m]+" "+YEAR;
+ $("mchips").innerHTML=MONTHS.map((n,i)=>{const r=sum(i,"ca")/OBJ[i];const c=OPS.filter(o=>o.m===i).length;return`<button class="${i===m?"on":""}" data-mi="${i}"><b>${["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."][i]}</b><span>${c} offre${c>1?"s":""}</span><div class="gauge${r<.75?" low":""}"><i style="width:${Math.min(100,r*100)}%"></i></div></button>`}).join("");
+ $("mchips").querySelector(".on")?.scrollIntoView({block:"nearest",inline:"center"});
+ const ca=sum(m,"ca"),mg=sum(m,"mg"),coop=sum(m,"coop"),r=ca/OBJ[m];
+ $("kband").innerHTML=`<div class="top"><b>${MONTHS[m]} ${YEAR}</b><span>Saison : ${esc(SEASON[m])}</span><span style="flex:1"></span><button class="aibtn" data-ai="${m}">✨ Proposer le plan du mois</button></div>
+ <div class="k6"><div class="kpi"><b>${ops.length} / ${SLOTS.length}</b><span>Offres programmées</span></div><div class="kpi"><b>${eur(ca)}</b><span>CA promo prévu</span></div><div class="kpi"><b>${eur(mg)}</b><span>Marge prévue</span></div><div class="kpi"><b>${eur(coop)}</b><span>Participation labos</span></div><div class="kpi"><b>${eur(mg+coop)}</b><span>Marge + participation labos</span></div></div>
+ <div class="gauge${r<.75?" low":""}" style="height:10px;margin-top:12px"><i style="width:${Math.min(100,r*100)}%"></i></div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">${Math.round(r*100)} % de l'objectif promo de ${eur(OBJ[m])}${r<.75?" : il reste des emplacements à remplir.":"."}</div>`;
+ for(const k of ["tg","bac","autre"]){const sl=SLOTS.filter(x=>x.k===k);$("g-"+k).innerHTML=sl.map(x=>bigCard(x,at(m,x.id))).join("");$("n-"+k).textContent=`${sl.filter(x=>at(m,x.id)).length} / ${sl.length}`}
+ const todo=ops.filter(o=>o.plv<3).sort((a,b)=>a.plv-b.plv);
+ $("mplv").innerHTML=todo.length?todo.map(o=>`<button data-open="${o.id}"><span><b>${esc(SLOTS.find(x=>x.id===o.s).l)}</b> · ${esc(o.t)}</span><span class="plv" style="color:${PLVC[o.plv]}">${PLV[o.plv]}</span></button>`).join(""):`<span class="dates">Toute la PLV du mois est posée.</span>`;
+ const used=new Set(ops.map(o=>o.u));
+ $("mcov").innerHTML=Object.entries(U).map(([k,[nm,c]])=>`<span class="${used.has(k)?"":"miss"}"><em style="background:${used.has(k)?c:"#d1d5db"}"></em>${esc(nm)}</span>`).join("");
+ $("mtips").innerHTML=(TIPS[m]||["Pensez à la saisonnalité : "+SEASON[m]+".","Gardez au moins une TG sur un univers à forte marge (dermatologie, santé naturelle)."]).map(t=>`<li>${esc(t)}</li>`).join("");
+ const nx=(NOW+1)%12,nf=SLOTS.filter(s=>!at(nx,s.id)).length,nr=Math.round(sum(nx,"ca")/OBJ[nx]*100);
+ $("maicard").innerHTML=`<h3>✨ Assistant</h3><p>${nf?`${MONTHS[nx]} est prêt à ${nr} % de l'objectif et ${nf} emplacement${nf>1?"s sont libres":" est libre"}. Je peux te proposer de quoi les remplir, d'après la saison, les ventes de l'an dernier, tes marges et tes stocks.`:`${MONTHS[nx]} est complet (${nr} % de l'objectif).`}</p><button class="aibtn" data-ai="${nx}">Préparer ${MONTHS[nx].toLowerCase()}</button>`;
+ renderOrders(m);renderCal()}
+// ---------- temps forts : quand et combien commander ----------
+const TODAY=PT?new Date():new Date(2026,11,20);
+// [nom, mois de début (0 = janvier), durée en mois, délai de commande en semaines, univers, produits [nom, ventes N-1 sur la période, stock], conseil]
+const TF=[
+ ["Saint-Valentin",1,1,3,"derm",[["Nuxe Coffret Prodigieux",18,4],["Caudalie Coffret Vinoperfect",12,2]],"Coffrets et parfums : une commande unique, livrée fin janvier, suffit."],
+ ["Allergies",2,4,6,"otc",[["Cétirizine 10 mg 7 cp",140,18],["Zyrtecset 7 cp",85,10],["Physiomer Allergie 20 ml",60,12],["Alairgix collyre",40,6]],"Les premiers pollens arrivent dès la fin février. Mets l'offre en place début mars et garde du stock jusqu'en juin."],
+ ["Minceur & détox",2,3,5,"micro",[["XLS Medical Capteur 3 graisses 120",35,4],["Arkopharma Draineur 30 jours",50,8]],"Le pic est en mars-avril : commande en une fois, avec la participation labo négociée sur la TG."],
+ ["Solaire",4,4,14,"sol",[["La Roche-Posay Anthelios SPF50+ 50 ml",180,0],["Avène Spray SPF50+ 200 ml",150,0],["Bioderma Photoderm Kid 200 ml",120,0],["Biafine Émulsion 186 g",45,10]],"Les labos prennent les précommandes solaires en janvier-février, avec leurs meilleures conditions. Réserve les quantités maintenant, livraison en avril."],
+ ["Anti-moustiques & voyage",5,3,6,"otc",[["Insect Écran Zones tropicales",90,5],["Mercalm 15 cp",60,8],["Apaisyl Gel 30 ml",45,6]],"Commande en mai : les ruptures labo sont fréquentes en juillet."],
+ ["Rentrée : poux & tonus",8,1,6,"otc",[["Pouxit XF 100 ml",70,6],["Paranix Spray 100 ml",55,4],["Berocca Junior 30",40,5]],"Le pic poux tombe les trois premières semaines de septembre : sois livré fin août."],
+ ["Immunité & ORL",9,5,6,"nat",[["Arkopharma Azinc Vitalité 30",120,14],["Pileje Lactibiane Défenses",90,10],["Physiomer Normal 135 ml",160,26]],"Commande début septembre pour une mise en place mi-octobre."],
+ ["Fêtes & coffrets",10,2,10,"derm",[["Nuxe Coffret Prodigieux",60,0],["Caudalie Coffret Vinoperfect",45,0],["Weleda Coffret Calendula",30,0]],"Les coffrets se commandent en septembre et ne sont pas réassortis : ne pas sous-commander."]];
+const ORDERED=new Set(PT&&Array.isArray(PTD.orders)?PTD.orders:[]);ptWatch("orders",()=>[...ORDERED]);
+const ordDate=(t,y)=>{const d=new Date(y,t[1],1);d.setDate(d.getDate()-t[3]*7);return d};
+const dfr=d=>(d.getDate()===1?"1er ":d.getDate()+" ")+d.toLocaleDateString("fr-FR",{month:"long"});
+function upcoming(m){const ref=m===NOW?TODAY:new Date(YEAR,m,1);const L=[];
+ for(const t of TF){for(const y of [YEAR,YEAR+1]){const st=new Date(y,t[1],1);const od=ordDate(t,y);if(st>ref&&(st-ref)/864e5<=150&&od>=new Date(ref.getTime()-21*864e5)){L.push({t,st,od,days:Math.round((od-TODAY)/864e5)});break}}}
+ return L.sort((a,b)=>a.od-b.od)}
+const qty=p=>Math.max(0,Math.ceil(p[1]*1.08-p[2]));
+function renderOrders(m){const L=upcoming(m);
+ $("morders").innerHTML=L.length?L.map(o=>{const k=o.t[0];const done=ORDERED.has(k);const cls=done?"done":o.days<=21?"now":"soon";
+  const lab=done?"✓ Commandé":o.days<0?`En retard de ${-o.days} j`:o.days<=21?`Avant le ${dfr(o.od)}`:`Avant le ${dfr(o.od)}`;
+  return`<div class="ord"><div class="h"><b>${esc(k)}</b><span class="when ${cls}">${lab}</span></div><div class="t">Temps fort à partir du ${dfr(o.st)} · commande ${o.t[3]} semaines avant · ${o.t[5].length} références, ${o.t[5].reduce((s,p)=>s+qty(p),0)} unités conseillées</div><button data-ord="${esc(k)}">${done?"Revoir la commande":"Préparer la commande"}</button></div>`}).join(""):`<span class="dates">Aucun temps fort à anticiper dans les prochains mois.</span>`}
+function openOrder(k){const t=TF.find(x=>x[0]===k);const o=upcoming(cur).find(x=>x.t===t)||{od:ordDate(t,YEAR),st:new Date(YEAR,t[1],1)};
+ const rows=t[5].map((p,i)=>`<tr><td>${esc(p[0])}</td><td class="n">${p[1]}</td><td class="n">${p[2]}</td><td class="n"><input data-oq="${i}" value="${qty(p)}" inputmode="numeric" aria-label="Quantité à commander"></td></tr>`).join("");
+ const box=$("ordw").querySelector(".aibox");
+ box.innerHTML=`<div class="aih"><div><div class="aik">📦 Commande à anticiper</div><h2>${esc(k)} : à commander avant le ${dfr(o.od)}</h2></div><button class="x" data-ox aria-label="Fermer">×</button></div>
+ <div class="aibody"><div class="otip">💡 ${esc(t[6])}</div>
+ <table class="otab"><thead><tr><th>Produit</th><th class="n">Ventes N-1 sur la période</th><th class="n">Stock actuel</th><th class="n">À commander</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="dates" style="margin-top:10px">Quantité conseillée = ventes de la même période l'an dernier, +8 % de tendance, moins le stock actuel. Ajuste selon ce que propose le labo.</p></div>
+ <div class="aift"><span id="otot"></span><span class="grow"></span><button class="btn ghostb" data-ocopy>Copier la liste</button><button class="btn" data-odone="${esc(k)}">Marquer comme commandé</button></div>`;
+ const tot=()=>{$("otot").textContent=[...box.querySelectorAll("[data-oq]")].reduce((s,i)=>s+(parseInt(i.value)||0),0)+" unités au total"};tot();
+ box.oninput=tot;$("ordw").classList.add("open");box.focus()}
+$("ordw").addEventListener("click",e=>{const box=$("ordw").querySelector(".aibox");if(e.target===$("ordw")||e.target.closest("[data-ox]")){$("ordw").classList.remove("open");return}
+ if(e.target.closest("[data-ocopy]")){const t=box.querySelector("h2").textContent;const L=[...box.querySelectorAll("tbody tr")].map(r=>r.cells[0].textContent+" : "+r.querySelector("input").value);navigator.clipboard?.writeText(t+"\n"+L.join("\n")).then(()=>toast("Liste copiée."),()=>toast("Copie impossible ici."));return}
+ const d=e.target.closest("[data-odone]");if(d){ORDERED.add(d.dataset.odone);$("ordw").classList.remove("open");renderMonth();toast(`Commande « ${d.dataset.odone} » notée.`)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ord]");if(b)openOrder(b.dataset.ord)});
+// ---------- récapitulatif mensuel pour l'équipe ----------
+const ARG=[[/immun|hiver|vitalit|tonus/i,"« Pour passer l'hiver en forme » : proposez-le à chaque achat rhume ou fatigue, et rappelez la durée de la cure (1 mois)."],[/peau|sèche|lèvres|mains|cica/i,"Demandez « Vous avez la peau qui tire en ce moment ? » et faites tester en cabine ou sur le dos de la main."],[/bébé|enfant/i,"Ciblez les parents qui viennent pour une ordonnance pédiatrique : un mot sur l'hydratation ou le lavage de nez."],[/orl|gorge|toux|rhume|respir|maux/i,"En complément de chaque conseil rhume : « Pensez au lavage de nez matin et soir », et proposez le 2e produit."],[/coffret|noël|valentin|beauté/i,"Idée cadeau : présentez le coffret ouvert et rappelez qu'il est moins cher que les produits achetés séparément."],[/minceur|détox|drain/i,"Associez une conseil hygiène de vie et proposez un suivi : « Revenez me voir dans 15 jours »."],[/solaire|moustique|voyage/i,"Demandez la destination et le type de peau avant de conseiller l'indice."],[/capillaire|cheveu|chute/i,"Rappelez qu'une cure dure 3 mois et proposez le shampooing associé."],[/petits prix|déstock|fin de/i,"Signalez le bac au passage en caisse : « Il reste quelques produits à petit prix à l'entrée »."]];
+const argOf=o=>(ARG.find(([r])=>r.test(o.t+" "+o.b))||[0,"Présentez l'offre à chaque client concerné et rappelez la date de fin."])[1];
+let rm=0;
+function renderRecap(){const m=rm,ops=OPS.filter(o=>o.m===m);const g=k=>ops.filter(o=>SLOTS.find(x=>x.id===o.s).k===k).sort((a,b)=>SLOTS.findIndex(x=>x.id===a.s)-SLOTS.findIndex(x=>x.id===b.s));
+ const opH=o=>{const sl=SLOTS.find(x=>x.id===o.s);const q=o.refs.reduce((t,r)=>t+(r.q||0),0);
+  return`<div class="rop" style="--c:${U[o.u][1]}"><div class="hd"><span><span class="sl ${sl.k}">${esc(sl.l)}</span><b>${esc(o.t)}</b></span><span style="font-weight:800">${esc(mkLab(o))}</span></div>
+  <div class="mt">${esc(sl.z)} · du ${o.ds} au ${o.de} ${MONTHS[m].toLowerCase()} · ${esc(o.b)}${o.coop?` · participation labo ${eur(o.coop)}`:""}</div>
+  <table>${o.refs.map(r=>`<tr><td>${esc(r.n)}</td><td class="p">${r.np!=null&&r.np<r.op&&o.mk!=="2e50"&&o.mk!=="3p2"?`<s>${f2(r.op)}</s><b>${f2(r.np)}</b>`:o.mk==="2e50"?`${f2(r.op)} · 2e à <b>${f2(r.op/2)}</b>`:o.mk==="3p2"?`3 pour <b>${f2(2*r.op)}</b>`:f2(r.op)}</td></tr>`).join("")}</table>
+  <div class="arg"><b>À dire au comptoir :</b> ${esc(argOf(o))}</div>${q?`<div class="obj">🎯 Objectif équipe : écouler les ${q} unités commandées.</div>`:""}</div>`};
+ const plv=ops.filter(o=>o.plv<3),ph=ops.filter(o=>o.coop>0);
+ const ord=upcoming(m).filter(o=>!ORDERED.has(o.t[0])&&o.od.getMonth()===m&&o.od.getFullYear()===YEAR);
+ $("rdoc").innerHTML=`<div class="rpage"><h1>Récap équipe · ${MONTHS[m]} ${YEAR}</h1><div class="rsub">${esc(PHN)} · ${ops.length} opérations · saison : ${esc(SEASON[m])}</div>
+ ${[["tg","Têtes de gondole"],["bac","Bacs soldeurs"],["autre","Autres offres"]].map(([k,n])=>g(k).length?`<h2>${n}</h2>${g(k).map(opH).join("")}`:"").join("")}
+ <h2>À faire ce mois-ci</h2><ul class="rl2">
+ ${plv.map(o=>`<li>PLV « ${esc(o.t)} » (${esc(SLOTS.find(x=>x.id===o.s).l)}) : ${PLV[o.plv].toLowerCase()}, à poser avant le ${o.ds===1?"1er":o.ds} ${MONTHS[m].toLowerCase()}.</li>`).join("")}
+ ${ph.map(o=>`<li>📷 Photographier « ${esc(o.t)} » une fois installée et l'envoyer au labo sous 3 jours (preuve de mise en avant, ${eur(o.coop)}).</li>`).join("")}
+ ${ord.map(o=>`<li>📦 Commander « ${esc(o.t[0])} » avant le ${dfr(o.od)}.</li>`).join("")}
+ ${(TIPS[m]||[]).map(t=>`<li>💡 ${esc(t)}</li>`).join("")}</ul></div>`}
+function openRecap(){rm=cur;renderRecap();$("recap").classList.add("open")}
+$("bRecap").addEventListener("click",openRecap);
+$("recap").addEventListener("click",e=>{const b=e.target.closest("[data-rmonth]");if(b){rm=(rm+ +b.dataset.rmonth+12)%12;renderRecap();return}
+ if(e.target.closest("[data-rclose]"))$("recap").classList.remove("open");if(e.target.closest("[data-rprint]"))try{window.print()}catch(x){toast("Impression indisponible ici : ouvre l'aperçu dans un nouvel onglet.")}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){$("ordw").classList.remove("open");$("recap").classList.remove("open")}});
+function render(){renderYear();if(view==="month")renderMonth()}
+let view0=1;
+function fill(m,s){const slot=SLOTS.find(x=>x.id===s);const pool=(SUGG[m]||[]).filter(x=>!OPS.some(o=>o.m===m&&o.t===x[0]));
+ if(!pool.length){toast("Plus de proposition pour ce mois dans l'aperçu.");return}
+ const x=slot.k==="bac"?pool.find(p=>p[3]>=20)||pool[pool.length-1]:pool[0];OPS.push(enrich(D(m,s,x[0],x[1],x[2],x[3],x[4],x[5])));toast(`Proposé pour ${slot.l} en ${MONTHS[m].toLowerCase()} : « ${x[0]} » (${x[1]}).`);render()}
+$("views").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;[...$("views").children].forEach(x=>x.classList.toggle("on",x===b));$("year").hidden=view!=="year";$("monthv").hidden=view!=="month";render()});
+function openMonth(m){cur=m;view="month";[...$("views").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="month"));$("year").hidden=true;$("monthv").hidden=false;render();scrollTo(0,0)}
+$("prev").onclick=()=>{cur=(cur+11)%12;renderMonth()};$("next").onclick=()=>{cur=(cur+1)%12;renderMonth()};
+$("mchips").addEventListener("click",e=>{const b=e.target.closest("[data-mi]");if(b){cur=+b.dataset.mi;renderMonth()}});
+$("monthv").addEventListener("click",e=>{const nb=e.target.closest("[data-new]");if(nb){const sl=SLOTS.find(x=>x.id===nb.dataset.new);const o=enrich(D(cur,sl.id,"","",sl.k==="bac"?"hyg":"derm",sl.k==="bac"?20:15,800,300));o.isNew=true;OPS.push(o);openDrawer(o,true);return}const b=e.target.closest("[data-fill]");if(b){fill(cur,b.dataset.fill);return}const c=e.target.closest("[data-open]");if(c)openDrawer(OPS.find(o=>o.id===c.dataset.open))});
+// ---- tiroir de modification ----
+let dOp=null,dRX=null;
+function openDrawer(o,isNew){dOp=o;const sl=SLOTS.find(x=>x.id===o.s);const N=DIM(o.m);const iso=d=>`${YEAR}-${String(o.m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+ $("dh").className="dh"+(sl.k==="bac"?" bac":sl.k==="autre"?" autre":"");$("dh").innerHTML=`<div><b>${isNew?"Nouvelle promotion":"Modifier la promotion"}</b><small>${esc(sl.l)} · ${MONTHS[o.m]} ${YEAR}</small></div><button type="button" data-x aria-label="Fermer">×</button>`;
+ $("df").innerHTML=`<label>Thème<input name="t" required value="${esc(o.t)}"></label><label>Marques<input name="b" value="${esc(o.b)}"></label>
+ <div class="g2"><label>Mécanique<select name="mk">${Object.entries(MKL).map(([k,n])=>`<option value="${k}"${k===o.mk?" selected":""}>${n}</option>`).join("")}</select></label><label>État de la PLV<select name="plv">${PLV.map((n,i)=>`<option value="${i}"${i===o.plv?" selected":""}>${n}</option>`).join("")}</select></label></div>
+ <div class="g2"><label>Univers<select name="u">${Object.entries(U).map(([k,[n]])=>`<option value="${k}"${k===o.u?" selected":""}>${esc(n)}</option>`).join("")}</select></label><label>Remise (%)<input name="d" type="number" min="0" max="70" value="${o.d}"></label></div>
+ <div class="rx" id="drx"></div>
+ <div class="g2"><label>Début<input name="ds" type="date" min="${iso(1)}" max="${iso(N)}" value="${iso(o.ds)}"></label><label>Fin<input name="de" type="date" min="${iso(1)}" max="${iso(N)}" value="${iso(o.de)}"></label></div>
+ <div class="g2"><label>Emplacement<select name="s">${SLOTS.filter(x=>x.k===sl.k).map(x=>`<option value="${x.id}"${x.id===o.s?" selected":""}>${x.l} · ${x.z}${x.id!==o.s&&at(o.m,x.id)?" (occupé)":""}</option>`).join("")}</select></label><label>Mois<select name="m">${MONTHS.map((n,i)=>`<option value="${i}"${i===o.m?" selected":""}>${n}</option>`).join("")}</select></label></div>
+ <input type="hidden" name="ca" value="${o.ca}"><label>Participation labo (€)<input name="coop" type="number" min="0" step="any" value="${o.coop}"></label>
+ <div class="est" id="dest"></div>
+ <div class="row2"><button class="btn" type="submit">Enregistrer</button><button class="btn ghostb" type="button" data-aff>🖨 Créer les affiches</button><button class="btn red" type="button" data-del>${isNew?"Annuler":"Supprimer la promotion"}</button></div>`;
+ dRX=RefsEditor($("drx"),o.refs,{d:o.d,mk:o.mk,onChange:t=>{const f=$("df");if(f&&f.ca&&t.q){f.ca.value=Math.round(t.ttc/1.2);dEst()}}});dEst();$("drawer").classList.add("open");$("scrim").classList.add("open");setTimeout(()=>$("df").t.focus(),50)}
+function dEst(){const f=$("df");const u=f.u.value,d=+f.d.value||0,ca=+f.ca.value||0;const coop=+f.coop.value||0;const mg=Math.round(ca*(MRG[u]-d/200));$("dest").innerHTML=`<span>Marge prévue estimée</span><b>${eur(mg)}${coop?` · avec le labo ${eur(mg+coop)}`:""}</b>`}
+const MRG={derm:.42,hyg:.36,bebe:.38,nat:.45,micro:.46,otc:.33,sol:.41};
+function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("open");if(dOp&&dOp.isNew)OPS=OPS.filter(o=>o!==dOp);dOp=null;render()}
+$("scrim").addEventListener("click",closeDrawer);addEventListener("keydown",e=>{if(e.key==="Escape"&&dOp)closeDrawer()});
+$("drawer").addEventListener("click",e=>{if(e.target.closest("[data-aff]")){const f=$("df"),sl=SLOTS.find(x=>x.id===f.s.value);const day=v=>+v.slice(8,10)||1;const mo=MONTHS[+f.m.value].toLowerCase();const R=dRX.get();if(!R.length){toast("Ajoute d'abord des références à l'opération.");return}location.href=affLink({t:f.t.value,b:f.b.value,mk:f.mk.value,refs:R,s:sl.l,per:`du ${day(f.ds.value)===1?"1er":day(f.ds.value)} au ${day(f.de.value)} ${mo} ${YEAR}`,fmt:sl.k==="tg"?"A4":"A5"});return}
+ if(e.target.closest("[data-x]"))closeDrawer();else if(e.target.closest("[data-del]")){const o=dOp;if(!o.isNew){OPS=OPS.filter(x=>x!==o);toast(`« ${o.t} » supprimée.`);dOp=null}closeDrawer()}});
+$("df").addEventListener("input",e=>{dEst();if(dRX&&(e.target.name==="d"||e.target.name==="mk"))dRX.sync($("df").d.value,$("df").mk.value)});
+$("df").addEventListener("change",e=>{if(dRX&&e.target.name==="mk")dRX.sync($("df").d.value,$("df").mk.value)});
+$("df").addEventListener("submit",e=>{e.preventDefault();const f=$("df"),o=dOp;const day=v=>+v.slice(8,10)||1;const m=+f.m.value,s=f.s.value;
+ const other=OPS.find(x=>x!==o&&x.m===m&&x.s===s);if(other){other.m=o.m;other.s=o.s;other.id=other.m+"-"+other.s}
+ const N=DIM(m);let ds=Math.min(N,day(f.ds.value)),de=Math.min(N,day(f.de.value));if(de<ds)[ds,de]=[de,ds];
+ o.refs=dRX.get();Object.assign(o,{mk:f.mk.value,plv:+f.plv.value,coop:+f.coop.value||0,t:f.t.value.trim()||o.t,b:f.b.value.trim(),u:f.u.value,d:+f.d.value||0,ds,de,m,s,ca:+f.ca.value||0,id:m+"-"+s});o.mg=Math.round(o.ca*(MRG[o.u]-o.d/200));delete o.isNew;
+ toast(`« ${o.t} » enregistrée : ${SLOTS.find(x=>x.id===s).l}, du ${ds} au ${de} ${MONTHS[m].toLowerCase()}`+(other?`. « ${other.t} » a pris son ancienne place.`:"."));dOp=null;$("drawer").classList.remove("open");$("scrim").classList.remove("open");if(view==="month")cur=m;render()});
+// ---- calendrier : déplacer / étirer les barres ----
+let cd=null;
+$("cal").addEventListener("pointerdown",e=>{const b=e.target.closest(".bar2");const lane=e.target.closest(".lane");if(!lane)return;
+ if(!b){const r=lane.getBoundingClientRect(),N=DIM(cur),d=Math.min(N,Math.max(1,Math.floor((e.clientX-r.left)/r.width*N)+1));const sl=lane.dataset.s;
+  if(at(cur,sl)){toast("Cet emplacement a déjà une promotion ce mois-ci.");return}
+  const o=D(cur,sl,"","",SLOTS.find(x=>x.id===sl).k==="bac"?"hyg":"derm",SLOTS.find(x=>x.id===sl).k==="bac"?20:15,800,300,d,Math.min(N,d+13));o.isNew=true;OPS.push(o);renderCal();openDrawer(o,true);return}
+ e.preventDefault();const o=OPS.find(x=>x.id===b.dataset.op);const r=lane.getBoundingClientRect();cd={o,b,mode:e.target.dataset.h||"move",x:e.clientX,ds:o.ds,de:o.de,dw:r.width/DIM(cur),moved:false};b.setPointerCapture(e.pointerId)});
+$("cal").addEventListener("pointermove",e=>{if(!cd)return;const N=DIM(cur);const k=Math.round((e.clientX-cd.x)/cd.dw);if(Math.abs(e.clientX-cd.x)>4)cd.moved=true;const o=cd.o,len=cd.de-cd.ds;
+ if(cd.mode==="move"){o.ds=Math.max(1,Math.min(N-len,cd.ds+k));o.de=o.ds+len}else if(cd.mode==="l")o.ds=Math.max(1,Math.min(o.de,cd.ds+k));else o.de=Math.min(N,Math.max(o.ds,cd.de+k));
+ cd.b.style.left=(o.ds-1)/N*100+"%";cd.b.style.width=`calc(${(o.de-o.ds+1)/N*100}% - 2px)`;cd.b.querySelector("span").textContent=`${o.ds} → ${o.de} ${MONTHS[o.m].slice(0,4).toLowerCase()}. · ${o.b}`});
+$("cal").addEventListener("pointerup",()=>{if(!cd)return;const {o,moved}=cd;cd=null;if(!moved){openDrawer(o);return}toast(`« ${o.t} » : du ${o.ds} au ${o.de} ${MONTHS[o.m].toLowerCase()}.`);render()});
+// glisser-déposer
+let drag=null;
+$("board").addEventListener("click",e=>{const h=e.target.closest(".colh");if(h){openMonth(+h.dataset.m);return}const f=e.target.closest(".free");if(f){const c=f.closest(".cell");fill(+c.dataset.m,c.dataset.s)}});
+$("board").addEventListener("pointerdown",e=>{const c=e.target.closest(".pc");if(!c)return;e.preventDefault();const o=OPS.find(x=>x.id===c.dataset.op);const gh=c.cloneNode(true);gh.classList.add("ghost");document.body.appendChild(gh);drag={o,gh,x:e.clientX,y:e.clientY,moved:false};mv(e)});
+function cellAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest(".cell")}
+function mv(e){if(!drag)return;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>5)drag.moved=true;drag.gh.style.left=e.clientX-85+"px";drag.gh.style.top=e.clientY-30+"px";
+ document.querySelectorAll(".cell.over").forEach(x=>x.classList.remove("over"));const c=cellAt(e);if(c&&drag.moved)c.classList.add("over");
+ const w=document.querySelector(".boardwrap"),r=w.getBoundingClientRect();if(e.clientX>r.right-40)w.scrollLeft+=12;else if(e.clientX<r.left+150)w.scrollLeft-=12}
+addEventListener("pointermove",mv);
+addEventListener("pointerup",e=>{if(!drag)return;const {o,gh,moved}=drag;gh.remove();drag=null;document.querySelectorAll(".cell.over").forEach(x=>x.classList.remove("over"));
+ const c=cellAt(e);if(!moved){openDrawer(o);return}
+ if(!c)return;const m=+c.dataset.m,s=c.dataset.s;if(m===o.m&&s===o.s)return;
+ const from=SLOTS.find(x=>x.id===o.s),to=SLOTS.find(x=>x.id===s);
+ if(from.k!==to.k){toast(to.k==="bac"?"Une opération de TG ne va pas dans un bac soldeur.":"Une opération de bac ne va pas sur une TG.");return}
+ const other=at(m,s);if(other){other.m=o.m;other.s=o.s;other.id=other.m+"-"+other.s}
+ o.m=m;o.s=s;o.id=m+"-"+s;render();
+ toast(`« ${o.t} » déplacée en ${MONTHS[m].toLowerCase()}, ${to.l}`+(other?`. « ${other.t} » prend sa place.`:"."))});
+// ===================== Assistant IA : plan promo du mois =====================
+// thèmes candidats : [nom, marques, univers, emplacements possibles, mécanique, remise, CA de base, saison (12 indices 1-9), labo participant]
+const TH=[
+ ["ORL & Respiration","Puressentiel, Physiomer","nat","tg","rem",15,980,"989642223579","Puressentiel"],
+ ["Gorge & toux","Strepsils, Drill","otc","tg c1 o1","2e50",0,820,"988521112478","Strepsils"],
+ ["Immunité","Pileje, Arkopharma","micro","tg s1","rem",15,1050,"978532224689","Pileje"],
+ ["Vitamines & tonus","Berocca, Supradyn","micro","tg o1","lot",0,940,"879754334685","Bayer"],
+ ["Capillaire anti-chute","Ducray, Klorane","derm","tg o1","rem",20,860,"689864334764","Pierre Fabre"],
+ ["Peaux sèches","La Roche-Posay, Avène","derm","tg","rem",15,1900,"987431112478","L'Oréal"],
+ ["Saint-Valentin beauté","Nuxe, Caudalie","derm","v1 tg","cad",0,1100,"191111111111","Nuxe"],
+ ["Lèvres & mains","Avène, Neutrogena","derm","c1 p1 tg","2e50",0,620,"986321111368",""],
+ ["Sommeil & stress","Arkopharma, Euphytose","nat","tg s1","rem",15,820,"775434436677","Arkopharma"],
+ ["Minceur","XLS Medical, Arkopharma","micro","tg v1 p1","rem",20,1400,"257996531222","Perrigo"],
+ ["Allergies","Physiomer, Cetirizine","otc","tg p1","rem",10,1100,"125898643211",""],
+ ["Bébé ORL","Physiomer, Stérimar","bebe","tg o1","lot",0,640,"887532224688","Physiomer"],
+ ["Hydratation bébé","Mustela","bebe","tg","rem",15,720,"776555555567","Mustela"],
+ ["Hygiène bucco-dentaire","Elgydium, Sensodyne","hyg","tg o1 p1","3p2",0,560,"555555555555","Pierre Fabre"],
+ ["Solaire","La Roche-Posay, Avène","sol","tg v1 p1","rem",15,2400,"111369987311","L'Oréal"],
+ ["Jambes légères","Juvamine, Arkopharma","micro","tg","rem",15,820,"112468875311",""],
+ ["Petits prix hiver","Mercurochrome, Elina","hyg","bac","rem",30,380,"887421112478",""],
+ ["Déstockage coffrets","Nuxe, Caudalie","derm","bac","rem",40,520,"961111111158",""],
+ ["Fin de série soins","Divers dermo","derm","bac","rem",30,420,"666666666666",""],
+ ["Newsletter conseil hiver","Puressentiel, Pileje","nat","s1","mea",0,320,"887532224688","Puressentiel"]];
+const PREV26=[9200,8200,7600,7100,7300,8100,5900,4600,7000,7600,8900,10600]; // CA promo de l'an dernier, par mois
+const STOCKS=[["Coffrets Nuxe Prodigieux",38,4.8,"Déstockage coffrets"],["Mercurochrome stick lèvres",52,3.9,"Petits prix hiver"],["Avène Cold Cream 100 ml",24,2.1,"Lèvres & mains"]];
+let AI=null;
+const sIdx=(t,m)=>+t[7][m]/5; // indice de saison, 1 = moyenne
+function aiPlan(m){
+ const prev=OPS.filter(o=>o.m===(m+11)%12);const cur=OPS.filter(o=>o.m===m);
+ const used=new Set(cur.map(o=>o.t));const usedU=new Set(cur.map(o=>o.u));
+ const prevBySlot=Object.fromEntries(prev.map(o=>[o.s,o.t]));
+ // résultats du mois précédent (réalisé / prévu)
+ const res=prev.filter(o=>SLOTS.find(x=>x.id===o.s).k!=="autre").map(o=>{const h=[...o.t].reduce((a,c)=>a+c.charCodeAt(0),0);return{o,r:[1.18,.92,1.04,.64,1.09,.86,.97][h%7]}}).sort((a,b)=>b.r-a.r);
+ const free=SLOTS.filter(s=>!at(m,s.id));
+ const order=["t1","t2","t5","t3","t4","v1","b1","b2","c1","o1","p1","s1"];
+ free.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+ const props=[];const taken=new Set(used);const covU=new Set(usedU);
+ for(const sl of free){
+  const typ=sl.k==="tg"?"tg":sl.k==="bac"?"bac":sl.id;
+  const cands=TH.filter(t=>t[3].split(" ").includes(typ)&&!taken.has(t[0])).map(t=>{
+   const si=sIdx(t,m);const slotF={t1:1.3,t2:1.1,t3:1,t4:1.05,t5:1.1}[sl.id]||1;
+   const ca=Math.round(t[6]*(.6+.4*si)*slotF/10)*10;const rate=MRG[t[2]]-t[5]/200;const mg=Math.round(ca*rate);
+   let sc=mg*(t[8]?1.08:1)*(covU.has(t[2])?1:1.15);if(prevBySlot[sl.id]===t[0])sc*=.7;
+   const st=STOCKS.find(x=>x[3]===t[0]);if(st)sc*=1.25;
+   return{t,ca,mg,rate,si,sc,st}}).sort((a,b)=>b.sc-a.sc);
+  if(!cands.length)continue;
+  const pick=cands[0];taken.add(pick.t[0]);covU.add(pick.t[2]);
+  props.push({sl,alts:cands.slice(0,4),i:0,state:"open"});
+ }
+ return{m,res,props,prevTot:PREV26[m],base:sum(m,"ca")}}
+function why(p,m){const c=p.alts[p.i],t=c.t,L=[];
+ const rk=[...t[7]].map(Number).map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).findIndex(x=>x[1]===m)+1;
+ if(c.si>=1.4)L.push(`${MONTHS[m]} est ${rk===1?"le meilleur mois":`le ${rk}e meilleur mois`} de l'année pour ce thème (ventes ${Math.round((c.si-1)*100)} % au-dessus de la moyenne).`);
+ else if(c.si>=1)L.push(`Thème de saison en ${MONTHS[m].toLowerCase()} (ventes ${c.si>1?Math.round((c.si-1)*100)+" % au-dessus":"dans"} la moyenne).`);
+ const h=Math.round(c.ca*.88/10)*10;L.push(`En ${MONTHS[m].toLowerCase()} ${YEAR-1}, ce thème a fait ${eur(h)} de CA sur ce type d'emplacement.`);
+ L.push(`Marge estimée ${Math.round(c.rate*100)} %${c.rate>=.42?", parmi les plus fortes du mois":""}.`);
+ if(c.st)L.push(`Surstock à écouler : ${c.st[1]} unités de ${c.st[0]} (${String(c.st[2]).replace(".",",")} mois de vente).`);
+ if(t[8])L.push(`${t[8]} participe aux opérations de TG (environ ${eur(c.ca*.08)}).`);
+ if(!OPS.some(o=>o.m===m&&o.u===t[2])&&p.state!=="ok")L.push(`L'univers ${U[t[2]][0]} n'a encore aucune offre ce mois-ci.`);
+ return L.slice(0,4)}
+function conf(c){return c.si>=1.4?["Confiance élevée","#15803d"]:c.si>=1?["Confiance moyenne","#d97706"]:["À tester","#6b7280"]}
+function aiOpen(m){AI=aiPlan(m);$("aiw").classList.add("open");aiRender();$("aiw").querySelector(".aibox").focus()}
+function aiClose(){$("aiw").classList.remove("open");AI=null;render()}
+function aiRender(){const {m,res,props}=AI;const prog=sum(m,"ca");const open=props.filter(p=>p.state==="open");
+ const kept=props.filter(p=>p.state!=="no");const add=kept.reduce((t,p)=>t+p.alts[p.i].ca,0);
+ const addMg=kept.reduce((t,p)=>t+p.alts[p.i].mg,0);
+ const best=res[0],worst=res[res.length-1];
+ const pm=MONTHS[(m+11)%12].toLowerCase();
+ let h=`<div class="aih"><div><div class="aik">✨ Assistant</div><h2>Plan promo de ${MONTHS[m].toLowerCase()} ${YEAR}</h2></div><button class="x" data-aix aria-label="Fermer">×</button></div>
+ <div class="aibody">
+ <div class="ains"><h4>Ce que j'ai analysé</h4><ul>
+  <li><b>Saison :</b> ${esc(SEASON[m])}.</li>
+  <li><b>L'an dernier :</b> ${eur(AI.prevTot)} de CA promo en ${MONTHS[m].toLowerCase()} ${YEAR-1}. L'objectif de ${eur(OBJ[m])} demande ${OBJ[m]>AI.prevTot?"+":""}${Math.round((OBJ[m]/AI.prevTot-1)*100)} %.</li>
+  ${best?`<li><b>Bilan de ${pm} :</b> meilleure opération « ${esc(best.o.t)} » (${Math.round(best.r*100)} % du prévu)${worst&&worst!==best?`, plus faible « ${esc(worst.o.t)} » (${Math.round(worst.r*100)} %)`:""}.</li>`:""}
+  <li><b>Stocks :</b> ${STOCKS.map(s=>`${esc(s[0])} (${s[1]} u.)`).join(", ")} sont à écouler.</li>
+ </ul></div>
+ <div class="aisum"><div><b>${eur(AI.base)}</b><span>déjà programmés (${Math.round(AI.base/OBJ[m]*100)} % de l'objectif)</span></div><div><b>+${eur(add)}</b><span>de CA avec mes propositions</span></div><div><b>+${eur(addMg)}</b><span>de marge</span></div><div><b>${Math.round((AI.base+add)/OBJ[m]*100)} %</b><span>de l'objectif de ${eur(OBJ[m])}</span></div></div>
+ ${props.length?"":`<p class="aiempty">Tous les emplacements de ${MONTHS[m].toLowerCase()} sont déjà programmés. Rien à proposer.</p>`}
+ <div class="ailist">`;
+ for(const [k,p] of props.entries()){const c=p.alts[p.i],t=c.t;const [cl,cc]=conf(c);
+  const mk=t[4]==="rem"?`-${t[5]} %`:MKL[t[4]];
+  h+=`<div class="aip ${p.state}" style="--c:${U[t[2]][1]}"><div class="aitop"><span class="sl ${p.sl.k}">${esc(p.sl.l)}</span><span class="z">${esc(p.sl.z)}</span><span class="cf" style="color:${cc}">● ${cl}</span></div>
+  <div class="ait"><b>${esc(t[0])}</b><span class="mk">${esc(mk)}</span></div><div class="aib">${esc(t[1])} · ${esc(U[t[2]][0])} · du 1er au ${DIM(m)} ${MONTHS[m].toLowerCase()}</div>
+  <div class="ainum"><span>CA estimé <b>${eur(c.ca)}</b></span><span>Marge <b>${eur(c.mg)}</b></span>${t[8]?`<span>Labo <b>${eur(c.ca*.08)}</b></span>`:""}</div>
+  <ul class="aiy">${why(p,m).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  ${p.state==="open"?`<div class="aiact"><button class="btn" data-ok="${k}">Accepter</button><button class="btn ghostb" data-ed="${k}">Accepter et modifier</button>${p.alts.length>1?`<button class="lnk" data-alt="${k}">Autre idée (${p.i+1}/${p.alts.length})</button>`:""}<button class="lnk" data-no="${k}">Refuser</button></div>`:p.state==="ok"?`<div class="aidone">✓ Ajoutée au plan</div>`:`<div class="aidone no">Refusée <button class="lnk" data-undo="${k}">annuler</button></div>`}
+  </div>`}
+ h+=`</div></div><div class="aift"><span>${open.length} proposition${open.length>1?"s":""} en attente</span><span class="grow"></span><button class="btn ghostb" data-aix>Fermer</button>${open.length?`<button class="btn" data-all>Tout accepter (${open.length})</button>`:""}</div>`;
+ $("aiw").querySelector(".aibox").innerHTML=h}
+function aiAccept(p){const c=p.alts[p.i],t=c.t;const o=D(AI.m,p.sl.id,t[0],t[1],t[2],t[4]==="rem"?t[5]:0,c.ca,c.mg);o.mk=t[4];o.ai=true;enrich(o);OPS.push(o);p.state="ok";return o}
+$("aiw").addEventListener("click",e=>{if(e.target===$("aiw")||e.target.closest("[data-aix]")){aiClose();return}
+ const g=a=>{const b=e.target.closest(`[data-${a}]`);return b?AI.props[+b.dataset[a]]:null};let p;
+ if(p=g("ok")){aiAccept(p);toast(`« ${p.alts[p.i].t[0]} » ajoutée sur ${p.sl.l}.`);aiRender()}
+ else if(p=g("ed")){const m=AI.m;const o=aiAccept(p);aiClose();cur=m;render();openDrawer(o,false)}
+ else if(p=g("alt")){p.i=(p.i+1)%p.alts.length;aiRender()}
+ else if(p=g("no")){p.state="no";aiRender()}
+ else if(p=g("undo")){p.state="open";aiRender()}
+ else if(e.target.closest("[data-all]")){const n=AI.props.filter(x=>x.state==="open");n.forEach(aiAccept);toast(`${n.length} opérations ajoutées au plan de ${MONTHS[AI.m].toLowerCase()}.`);aiRender()}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&AI)aiClose()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ai]");if(b)aiOpen(+b.dataset.ai)});
+
+render();
+}
+</script></body></html>

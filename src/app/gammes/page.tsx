@@ -15,7 +15,7 @@ export default async function Gammes({ searchParams }: { searchParams: Promise<{
   const tabs = [["catalogue", "Catalogue produits"], ["marques", "Marques"], ["import", "Import Winpharma (CSV / Excel)"]];
   return (
     <div>
-      <PageTitle title="Gammes" subtitle="Base produits et marques : prix, marges, stocks, ventes et univers." />
+      <PageTitle title="Catalogue" subtitle="Base produits et marques : prix, marges, stocks, ventes, classement par univers, famille et rayon. Import Winpharma." />
       <div className="mb-4 flex gap-1 border-b border-gray-200">
         {tabs.map(([k, l]) => <Link key={k} href={`/gammes?tab=${k}`} className={clsx("-mb-px border-b-2 px-4 py-2 text-sm font-medium", tab === k ? "border-pharma-600 text-pharma-700" : "border-transparent text-gray-600 hover:text-gray-900")}>{l}</Link>)}
       </div>

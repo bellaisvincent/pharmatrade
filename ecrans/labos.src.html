@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperçu – Accords labos</title>
+<style>
+:root{color-scheme:light;--g9:#0c3f28;--g8:#0f4d30;--g7:#11613a;--g6:#157a46;--g5:#23985a;--g1:#d8f2e1;--g0:#effaf3;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f2f4f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+header{background:linear-gradient(90deg,var(--g8),var(--g7));color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;height:56px;position:sticky;top:0;z-index:20}
+.logo{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--g5);font-style:normal;font-size:22px;line-height:1}
+header nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+header nav a{color:#fff;opacity:.85;padding:8px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;font-size:14px}
+header nav a.on{background:#fff;color:var(--g8);opacity:1;font-weight:600}
+.ph{font-size:13px;border:1px solid #ffffff80;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px}
+.title{background:var(--g8);color:#fff;border-radius:12px 12px 28px 12px;padding:8px 16px;font-weight:700;font-size:18px;line-height:1.2}
+.title small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.grow{flex:1}
+.btn{font:inherit;font-size:14px;border:1px solid var(--g6);background:var(--g6);color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--g7)}
+.btn.gh{background:#fff;color:var(--g7)}.btn.gh:hover{background:var(--g0)}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:13px}
+.wrap{padding:0 16px 16px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #0000000d}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{padding:14px 16px}.kpi .l{font-size:13px;color:var(--mut)}.kpi .v{font-size:26px;font-weight:700;margin-top:2px}.kpi .s{font-size:12.5px;color:var(--mut)}
+.kpi.alert .v{color:#b91c1c}
+.gauge{height:8px;border-radius:99px;background:#e5e7eb;overflow:hidden;margin-top:8px}.gauge i{display:block;height:100%;background:var(--g6);border-radius:99px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+@media(max-width:1050px){.cols{grid-template-columns:minmax(0,1fr)}}
+.sec{padding:14px 16px}
+.sec h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec h2 .n{background:#fee2e2;color:#b91c1c;border-radius:99px;font-size:12.5px;padding:1px 9px}
+.seg{display:flex;background:#f3f4f6;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);min-height:34px}
+.seg button.on{background:#fff;color:var(--g8);font-weight:700;box-shadow:0 1px 3px #0002}
+.pf{display:grid;grid-template-columns:64px minmax(0,1.6fr) minmax(0,1fr) 110px minmax(0,1.3fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pf:first-of-type{border-top:0}
+@media(max-width:760px){.pf{grid-template-columns:56px minmax(0,1fr);}.pf .amt,.pf .st,.pf .act{grid-column:2}}
+.thumb{width:64px;height:64px;border-radius:10px;background:#f3f4f6;display:grid;place-items:center;font-size:24px;overflow:hidden;border:1px dashed #d1d5db;color:#9ca3af}
+.thumb img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.pf .t{font-weight:700}.pf .m{font-size:12.5px;color:var(--mut)}
+.lab{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--g0);color:var(--g8);margin-right:4px}
+.amt b{font-size:16px}.amt span{display:block;font-size:12px;color:var(--mut)}
+.st{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;justify-self:start;white-space:nowrap}
+.st.late{background:#fee2e2;color:#b91c1c}.st.todo{background:#fef3c7;color:#92400e}.st.send{background:#dbeafe;color:#1e40af}.st.sent{background:#ede9fe;color:#5b21b6}.st.paid{background:#dcfce7;color:#166534}.st.soon{background:#f3f4f6;color:#374151}
+.act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){.act{justify-content:flex-start}}
+.al{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.al:first-of-type{border-top:0}
+.al .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;font-weight:800}
+.al.crit .ic{background:#fee2e2;color:#b91c1c}.al.warn .ic{background:#fef3c7;color:#b45309}.al.info .ic{background:#dbeafe;color:#1d4ed8}
+.al .t{font-weight:600;font-size:14px}.al .s{font-size:13px;color:var(--mut)}
+.al button{margin-left:auto;flex:none}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.lc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.lc .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.lc .hd b{font-size:16px}.lc .hd span{font-size:12px;color:var(--mut)}
+.lc .ty{font-size:12.5px;font-weight:700;color:var(--g7)}
+.lc .en{font-size:13px;color:#374151}
+.lc .eng{display:flex;flex-wrap:wrap;gap:6px}.lc .eng span{font-size:12px;border-radius:99px;padding:2px 9px;background:#f3f4f6}.lc .eng span.ok{background:#dcfce7;color:#166534}
+.lc .mn{display:flex;justify-content:space-between;font-size:13px}.lc .mn b{font-size:15px}
+.lc .warn{font-size:12.5px;color:#b45309;font-weight:600}
+.modal{position:fixed;inset:0;background:#0f172a66;z-index:50;display:none;align-items:flex-start;justify-content:center;padding:5vh 12px;overflow:auto}
+.modal.open{display:flex}
+.mbox{background:#fff;border-radius:16px;width:min(620px,100%);box-shadow:0 20px 60px #0004;overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}.mh b{font-size:17px}
+.mh button{border:0;background:none;font-size:24px;cursor:pointer;color:var(--mut);width:38px;height:38px;border-radius:9px}
+.mb{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.mb label{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.mb input,.mb textarea,.mb select{font:inherit;font-size:14px;border:1px solid #d1d5db;border-radius:9px;padding:8px 10px;width:100%;color:var(--ink)}
+.mb textarea{min-height:170px;resize:vertical}
+.att{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mut);background:#f9fafb;border-radius:10px;padding:8px}
+.att img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.mf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zoom{position:fixed;inset:0;background:#000c;z-index:70;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.zoom.open{display:flex}.zoom img{max-width:100%;max-height:100%;border-radius:8px}
+.note{margin:0 16px 20px;font-size:12.5px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:80}
+</style></head><body>
+__HEADER__
+<div class="bar">
+  <div class="title">Accords labos<small>Coopération commerciale et preuves de mise en avant</small></div>
+  <div class="grow"></div>
+  <button class="btn gh" id="bAdd">＋ Nouvel accord</button>
+</div>
+<div class="wrap">
+ <div class="kpis" id="kpis"></div>
+ <div class="cols">
+  <div class="card sec"><h2>Preuves de mise en avant <span class="n" id="nlate"></span><span class="grow"></span><span class="seg" id="pfilt"><button data-f="all" class="on">Toutes</button><button data-f="todo">À faire</button><button data-f="sent">En attente de paiement</button><button data-f="paid">Payées</button></span></h2><div id="proofs"></div></div>
+  <div class="card sec"><h2>À traiter</h2><div id="alerts"></div></div>
+ </div>
+ <div class="card sec"><h2>Accords par laboratoire</h2><div class="labs" id="labs"></div></div>
+</div>
+<p class="note">Aperçu de démonstration : accords et montants fictifs. Aucun e-mail n'est envoyé ; dans l'appli, l'envoi passera par ta messagerie, avec la photo en pièce jointe.</p>
+<div class="modal" id="modal"><div class="mbox" role="dialog" aria-modal="true" id="mbox"></div></div>
+<div class="zoom" id="zoom"><img alt="Photo de la mise en avant"></div>
+<div class="toast" id="toast"></div>
+__BNAV__
+<script>
+{
+const PT=window.__PT__||null,PTD=(PT&&PT.docs)||{};
+const ptLast={},ptGet={};
+function ptSave(k,v){if(!PT)return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
+function ptWatch(k,fn){if(!PT)return;ptGet[k]=fn;if(PTD[k]!==undefined)ptLast[k]=JSON.stringify(PTD[k])}
+function ptFlush(){for(const k in ptGet)try{ptSave(k,ptGet[k]())}catch(e){}}
+if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
+const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+function toast(s){const t=$("toast");t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,2800)}
+const SAMPLE="__PH_SAMPLE__";
+const TODAY=PT?new Date():new Date(2026,11,20);
+const fd=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+const days=(a,b)=>Math.round((a-b)/864e5);
+// accords : type, engagement, montant annuel, versé, engagements [libellé, réalisés, prévus]
+let LABS=[
+ {id:"nuxe",n:"Nuxe",ty:"Coopération commerciale 2026",en:"Mise en avant des coffrets en fin d'année (TG entrée + vitrine), présence permanente en dermo-cosmétique.",an:2400,v:1200,eng:[["TG",2,2],["Vitrine",1,1]],fin:"31/12/2026"},
+ {id:"pf",n:"Pierre Fabre",ty:"Accord annuel + remises arrière",en:"Avène, Ducray, Klorane, Elgydium : 4 TG par an et 2 % de remise arrière sur le CA HT annuel.",an:3600,v:2650,eng:[["TG",3,4],["Remise arrière",1,1]],fin:"31/12/2026"},
+ {id:"oreal",n:"L'Oréal (La Roche-Posay)",ty:"Coopération commerciale 2026",en:"3 TG par an (solaire, peaux sèches), facturation semestrielle.",an:2100,v:1050,eng:[["TG",3,3]],fin:"31/12/2026",fact:"Facture du 2e semestre à émettre (1 050 €)"},
+ {id:"reck",n:"Reckitt (Strepsils)",ty:"Mise en avant ponctuelle",en:"TG comptoir « Gorge & toux » en décembre, 10 % de participation sur le CA de l'opération.",an:150,v:0,eng:[["TG comptoir",1,1]],fin:"31/01/2027"},
+ {id:"pileje",n:"Pileje",ty:"Coopération commerciale 2027",en:"2 TG par an (immunité, vitalité), présence en Micronutrition. 4 % du CA HT annuel.",an:1900,v:0,eng:[["TG",0,2]],fin:"31/12/2027",renew:"Contrat 2027 reçu, à signer avant le 31 décembre"},
+ {id:"arko",n:"Arkopharma",ty:"Remise arrière",en:"3 % sur le CA HT annuel, sans engagement de mise en avant.",an:900,v:600,eng:[["Remise arrière",1,1]],fin:"31/12/2026"}];
+// preuves : état photo → toSend → sent → paid ; start = début de l'opération ; la photo est due 3 jours après
+let PF=[
+ {id:1,lab:"nuxe",op:"Coffrets de Noël",sl:"TG 1 · Entrée",per:"1er au 31 décembre",start:new Date(2026,11,1),amt:250,st:"sent",img:SAMPLE,sentOn:new Date(2026,11,4)},
+ {id:2,lab:"nuxe",op:"Vitrine de Noël",sl:"Vitrine rue",per:"1er au 31 décembre",start:new Date(2026,11,1),amt:150,st:"paid",img:SAMPLE},
+ {id:3,lab:"pf",op:"Lèvres & mains (Avène)",sl:"TG 2 · Allée derm.",per:"1er au 31 décembre",start:new Date(2026,11,1),amt:70,st:"photo"},
+ {id:4,lab:"reck",op:"Gorge & toux",sl:"TG 5 · Comptoir",per:"1er au 31 décembre",start:new Date(2026,11,1),amt:150,st:"toSend",img:SAMPLE},
+ {id:5,lab:"oreal",op:"Peaux sèches",sl:"TG 2 · Allée derm.",per:"1er au 31 janvier",start:new Date(2027,0,1),amt:168,st:"photo"},
+ {id:6,lab:"pileje",op:"Immunité & Hiver",sl:"TG 1 · Entrée",per:"1er au 31 janvier",start:new Date(2027,0,1),amt:85,st:"photo"},
+ {id:7,lab:"pf",op:"Capillaire anti-chute (Ducray)",sl:"TG 2 · Allée derm.",per:"février",start:new Date(2027,1,1),amt:69,st:"photo"}];
+// marques couvertes par chaque accord, pour relier les opérations du plan promo aux preuves
+const BRL={nuxe:["Nuxe"],pf:["Pierre Fabre","Avène","Avene","Ducray","Klorane","Elgydium","A-Derma","René Furterer"],oreal:["L'Oréal","La Roche-Posay","Vichy","CeraVe"],reck:["Reckitt","Strepsils","Gaviscon","Nurofen"],pileje:["Pileje"],arko:["Arkopharma","Arkogélules"]};
+if(PT&&PTD.labos){if(Array.isArray(PTD.labos.LABS))LABS=PTD.labos.LABS;if(Array.isArray(PTD.labos.PF))PF=PTD.labos.PF.map(p=>({...p,start:new Date(p.start),sentOn:p.sentOn?new Date(p.sentOn):undefined}))}
+if(PT&&Array.isArray(PTD.ops)){const SL={};(PTD.plan||[]).forEach(e=>SL[e.id]=e.l+(e.z?" · "+e.z:""));const AU={v1:"Vitrine",c1:"Comptoir",p1:"Présentoir",o1:"Offre en lot",s1:"Communication"};
+ const FM=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];const nk=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ let nid=PF.reduce((t,p)=>Math.max(t,+p.id||0),0);
+ PTD.ops.forEach(o=>{if(!(o.coop>0))return;const key=o.y+"-"+o.m+"-"+(o.s||o.t);if(PF.some(p=>p.opk===key||(p.op===o.t&&p.start.getFullYear()===o.y&&p.start.getMonth()===o.m)))return;
+  const st=new Date(o.y,o.m,o.ds||1);const dd=(st-TODAY)/864e5;if(dd>45||dd<-60)return;
+  const bs=String(o.b||"").split(",").map(nk);const L=LABS.find(l=>[l.n,...(BRL[l.id]||l.br||[])].some(x=>bs.some(b=>b&&(b.includes(nk(x))||nk(x).includes(b)))));if(!L)return;
+  PF.push({id:++nid,opk:key,lab:L.id,op:o.t,sl:SL[o.s]||AU[o.s]||"",per:`${o.ds||1}${(o.ds||1)===1?"er":""} au ${o.de||new Date(o.y,o.m+1,0).getDate()} ${FM[o.m]}`,start:st,amt:o.coop,st:"photo"})})}
+ptWatch("labos",()=>({LABS,PF}));
+let filt="all";
+const labOf=id=>LABS.find(l=>l.id===id);
+function pState(p){if(p.st==="paid")return["paid","Payée"];if(p.st==="sent")return["sent",`Envoyée le ${fd(p.sentOn)}`];if(p.st==="toSend")return["send","Photo prise, à envoyer"];
+ const due=new Date(p.start);due.setDate(due.getDate()+3);const d=days(TODAY,due);if(p.start>TODAY)return["soon",`Photo à prendre le ${fd(p.start)}`];
+ return d>0?["late",`Photo en retard de ${d} jour${d>1?"s":""}`]:["todo",`Photo à faire avant le ${fd(due)}`]}
+function renderKpis(){const an=LABS.reduce((t,l)=>t+l.an,0),v=LABS.reduce((t,l)=>t+l.v,0);const late=PF.filter(p=>pState(p)[0]==="late"||p.st==="toSend").length;const wait=PF.filter(p=>p.st==="sent").reduce((t,p)=>t+p.amt,0);
+ $("kpis").innerHTML=`<div class="card kpi"><div class="l">Montant des accords</div><div class="v">${eur(an)}</div><div class="s">${LABS.length} laboratoires</div></div>
+ <div class="card kpi"><div class="l">Déjà versé</div><div class="v">${eur(v)}</div><div class="gauge"><i style="width:${Math.round(v/an*100)}%"></i></div><div class="s">${Math.round(v/an*100)} % des accords</div></div>
+ <div class="card kpi"><div class="l">Reste à percevoir</div><div class="v">${eur(an-v)}</div><div class="s">dont ${eur(wait)} en attente après envoi des preuves</div></div>
+ <div class="card kpi${late?" alert":""}"><div class="l">Preuves à envoyer</div><div class="v">${late}</div><div class="s">${late?"Sans photo, le labo peut refuser de payer":"Tout est à jour"}</div></div>`}
+function renderProofs(){const L=PF.filter(p=>filt==="all"||(filt==="todo"&&["photo","toSend"].includes(p.st))||p.st===filt).sort((a,b)=>{const o={late:0,send:1,todo:2,sent:3,soon:4,paid:5};return o[pState(a)[0]]-o[pState(b)[0]]});
+ const nl=PF.filter(p=>pState(p)[0]==="late").length;$("nlate").textContent=nl?`${nl} en retard`:"";$("nlate").hidden=!nl;
+ $("proofs").innerHTML=L.map(p=>{const [c,lab]=pState(p);const l=labOf(p.lab);
+  const act=p.st==="photo"?(p.start>TODAY?`<span class="m">L'opération n'a pas commencé</span>`:`<label class="btn sm">📷 Ajouter la photo<input type="file" accept="image/*" capture="environment" data-up="${p.id}" hidden></label><button class="btn sm gh" data-sample="${p.id}">Photo d'exemple</button>`)
+   :p.st==="toSend"?`<button class="btn sm" data-send="${p.id}">✉ Envoyer au labo</button>`
+   :p.st==="sent"?`<button class="btn sm gh" data-paid="${p.id}">Marquer comme payée</button><button class="btn sm gh" data-send="${p.id}">Relancer</button>`:`<span class="m">${eur(p.amt)} reçus</span>`;
+  return`<div class="pf"><div class="thumb">${p.img?`<img src="${p.img}" alt="Photo de ${esc(p.op)}" data-zoom="${p.id}">`:"📷"}</div>
+  <div><div class="t">${esc(p.op)}</div><div class="m"><span class="lab">${esc(l.n)}</span>${esc(p.sl)} · ${esc(p.per)}</div></div>
+  <div class="amt"><b>${eur(p.amt)}</b><span>participation</span></div><span class="st ${c}">${lab}</span><div class="act">${act}</div></div>`}).join("")||`<p class="m">Rien dans cette liste.</p>`}
+function renderAlerts(){const A=[];
+ PF.filter(p=>pState(p)[0]==="late").forEach(p=>A.push(["crit","!",`Photo de « ${p.op} » en retard`,`${labOf(p.lab).n} attend la preuve de mise en avant (${eur(p.amt)}). Prends la TG en photo aujourd'hui.`,`data-goto="${p.id}"`,"Ajouter"]));
+ PF.filter(p=>p.st==="toSend").forEach(p=>A.push(["warn","✉",`Photo de « ${p.op} » à envoyer à ${labOf(p.lab).n}`,`La photo est prise. Envoie-la pour déclencher le paiement de ${eur(p.amt)}.`,`data-send="${p.id}"`,"Envoyer"]));
+ PF.filter(p=>p.st==="sent"&&days(TODAY,p.sentOn)>10).forEach(p=>A.push(["warn","€",`${labOf(p.lab).n} n'a pas encore payé « ${p.op} »`,`Preuve envoyée il y a ${days(TODAY,p.sentOn)} jours. Pense à relancer.`,`data-send="${p.id}"`,"Relancer"]));
+ LABS.filter(l=>l.fact).forEach(l=>A.push(["warn","€",l.fact,`${l.n} : ${l.ty}.`,"",""]));
+ LABS.filter(l=>l.renew).forEach(l=>A.push(["info","✎",`${l.n} : ${l.renew}`,l.en,"",""]));
+ LABS.filter(l=>l.eng.some(([,a,b])=>a<b)&&(()=>{const [d,m,y]=String(l.fin||"").split("/").map(Number);const f=new Date(y,m-1,d);return f>=TODAY&&(f-TODAY)/864e5<=45})()).forEach(l=>{const e=l.eng.find(([,a,b])=>a<b);A.push(["warn","⚠",`${l.n} : engagement non tenu`,`${e[0]} : ${e[1]} sur ${e[2]} réalisées, l'accord se termine le ${l.fin}. Risque de baisse de la participation.`,"",""])});
+ const n=PF.filter(p=>p.st==="photo"&&p.start>TODAY&&days(p.start,TODAY)<=14).length;if(n)A.push(["info","📷",`${n} photo${n>1?"s":""} à prendre le 1er janvier`,"Les opérations de janvier avec participation labo démarrent : prends chaque TG en photo une fois installée.","",""]);
+ $("alerts").innerHTML=A.map(([c,ic,t,s,at,lb])=>`<div class="al ${c}"><div class="ic" aria-hidden="true">${ic}</div><div><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div>${at?`<button class="btn sm gh" ${at}>${lb}</button>`:""}</div>`).join("")}
+function renderLabs(){$("labs").innerHTML=LABS.map(l=>{const r=l.an?l.v/l.an:0;return`<div class="lc"><div class="hd"><b>${esc(l.n)}</b><span>jusqu'au ${esc(l.fin)}</span></div><div class="ty">${esc(l.ty)}</div><div class="en">${esc(l.en)}</div>
+ <div class="eng">${l.eng.map(([n,a,b])=>`<span class="${a>=b?"ok":""}">${a>=b?"✓ ":""}${esc(n)} ${a}/${b}</span>`).join("")}</div>
+ <div class="mn"><span>Versé <b>${eur(l.v)}</b></span><span>sur ${eur(l.an)}</span></div><div class="gauge"><i style="width:${Math.round(r*100)}%"></i></div>
+ ${l.fact?`<div class="warn">${esc(l.fact)}</div>`:""}${l.renew?`<div class="warn">${esc(l.renew)}</div>`:""}</div>`}).join("")}
+function render(){renderKpis();renderProofs();renderAlerts();renderLabs()}
+function setPhoto(id,img){const p=PF.find(x=>x.id===id);p.img=img;p.st="toSend";render();toast("Photo ajoutée. Tu peux l'envoyer au labo.")}
+document.addEventListener("change",e=>{const u=e.target.closest("[data-up]");if(!u)return;const f=u.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");const k=Math.min(1,1000/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);setPhoto(+u.dataset.up,c.toDataURL("image/jpeg",.8))};im.src=r.result};r.readAsDataURL(f)});
+function openSend(p){const l=labOf(p.lab);const relance=p.st==="sent";
+ const body=`Bonjour,\n\n${relance?"Je me permets de revenir vers vous concernant":"Veuillez trouver ci-jointe la photo de"} la mise en avant « ${p.op} » réalisée à la Pharmacie de la Voie Romaine (${p.sl}, ${p.per}), dans le cadre de notre accord « ${l.ty} ».\n\n${relance?"Pourriez-vous me confirmer la date de règlement de":"Merci de bien vouloir procéder au règlement de"} la participation convenue de ${eur(p.amt)}.\n\nBien cordialement,\nPharmacie de la Voie Romaine`;
+ $("mbox").innerHTML=`<div class="mh"><b>${relance?"Relancer":"Envoyer la preuve à"} ${esc(l.n)}</b><button data-close aria-label="Fermer">×</button></div><div class="mb">
+ <label>À<input id="mto" placeholder="Adresse de ton délégué ${esc(l.n)}"></label>
+ <label>Objet<input id="msub" value="${esc(`${relance?"Relance – ":""}Preuve de mise en avant – ${p.op} – Pharmacie de la Voie Romaine`)}"></label>
+ <label>Message<textarea id="mbody">${esc(body)}</textarea></label>
+ ${p.img?`<div class="att"><img src="${p.img}" alt=""><span>Pièce jointe : photo-${esc(p.op.toLowerCase().replace(/[^a-z0-9]+/g,"-"))}.jpg</span></div>`:""}</div>
+ <div class="mf"><button class="btn gh" data-copy>Copier le message</button><button class="btn" data-mark="${p.id}">${relance?"Marquer comme relancé":"Marquer comme envoyé"}</button></div>`;
+ $("modal").classList.add("open");setTimeout(()=>$("mto").focus(),50)}
+function openAdd(){$("mbox").innerHTML=`<div class="mh"><b>Nouvel accord labo</b><button data-close aria-label="Fermer">×</button></div><form class="mb" id="addf">
+ <label>Laboratoire<input name="n" required placeholder="ex. Bioderma"></label>
+ <div class="g2"><label>Type d'accord<select name="ty"><option>Coopération commerciale 2027</option><option>Remise arrière</option><option>Mise en avant ponctuelle</option><option>Accord annuel + remises arrière</option></select></label><label>Montant annuel (€)<input name="an" type="number" min="0" step="any" required></label></div>
+ <label>Engagements<textarea name="en" style="min-height:80px" placeholder="ex. 2 TG par an, 1 vitrine, présence en rayon visage"></textarea></label>
+ <div class="g2"><label>Nombre de TG prévues<input name="tg" type="number" min="0" value="2"></label><label>Fin de l'accord<input name="fin" type="date" value="2027-12-31"></label></div>
+ <div class="mf" style="padding:6px 0 0;border:0"><button class="btn" type="submit">Ajouter l'accord</button></div></form>`;$("modal").classList.add("open")}
+$("bAdd").addEventListener("click",openAdd);
+$("modal").addEventListener("submit",e=>{e.preventDefault();const f=e.target;const fin=f.fin.value.split("-").reverse().join("/");LABS.unshift({id:"l"+Date.now(),n:f.n.value.trim(),ty:f.ty.value,en:f.en.value.trim()||"—",an:+f.an.value||0,v:0,eng:+f.tg.value?[["TG",0,+f.tg.value]]:[],fin});$("modal").classList.remove("open");render();toast("Accord ajouté.")});
+$("modal").addEventListener("click",e=>{if(e.target===$("modal")||e.target.closest("[data-close]")){$("modal").classList.remove("open");return}
+ if(e.target.closest("[data-copy]")){navigator.clipboard?.writeText($("mbody").value).then(()=>toast("Message copié."),()=>toast("Copie impossible ici : sélectionne le texte."));return}
+ const m=e.target.closest("[data-mark]");if(m){const p=PF.find(x=>x.id===+m.dataset.mark);const rel=p.st==="sent";p.st="sent";p.sentOn=new Date(TODAY);$("modal").classList.remove("open");render();toast(rel?"Relance notée.":`Preuve envoyée à ${labOf(p.lab).n}. En attente du paiement de ${eur(p.amt)}.`)}});
+document.addEventListener("click",e=>{let b;
+ if(b=e.target.closest("[data-sample]")){setPhoto(+b.dataset.sample,SAMPLE);return}
+ if(b=e.target.closest("[data-send]")){openSend(PF.find(x=>x.id===+b.dataset.send));return}
+ if(b=e.target.closest("[data-paid]")){const p=PF.find(x=>x.id===+b.dataset.paid);p.st="paid";labOf(p.lab).v+=p.amt;render();toast(`${eur(p.amt)} reçus de ${labOf(p.lab).n}.`);return}
+ if(b=e.target.closest("[data-goto]")){filt="todo";[...$("pfilt").children].forEach(x=>x.classList.toggle("on",x.dataset.f==="todo"));render();$("proofs").scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(b=e.target.closest("[data-zoom]")){const z=$("zoom");z.querySelector("img").src=b.src;z.classList.add("open");return}
+ if(e.target.closest("#zoom"))$("zoom").classList.remove("open")});
+$("pfilt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;[...$("pfilt").children].forEach(x=>x.classList.toggle("on",x===b));renderProofs()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){$("modal").classList.remove("open");$("zoom").classList.remove("open")}});
+render();
+}
+</script>
+</body></html>

@@ -66,6 +66,11 @@ create table if not exists products (
   unique (pharmacy_id, ean)
 );
 create index if not exists products_pharmacy_idx on products(pharmacy_id);
+-- Classement automatique (rayon, source, confiance) : corrigeable dans le catalogue
+alter table products add column if not exists rayon text;
+alter table products add column if not exists class_auto boolean not null default false;
+alter table products add column if not exists class_conf int;
+alter table products add column if not exists class_why text;
 
 -- Ventes agrégées par mois (format le plus courant des exports Winpharma).
 create table if not exists sales (
@@ -180,5 +185,14 @@ create table if not exists imports_log (
   products_updated int,
   sales_rows int,
   created_at timestamptz default now()
+);
+
+-- Données des écrans (plan, opérations, planogrammes, affiches, accords labos, commandes) : un document JSON par pharmacie et par module
+create table if not exists docs (
+  pharmacy_id int not null references pharmacies(id) on delete cascade,
+  k text not null,
+  v jsonb not null,
+  updated_at timestamptz default now(),
+  primary key (pharmacy_id, k)
 );
 `;

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperçu – Pharma Trade, nouvelle ergonomie</title>
+<meta name="claude:search" content="Aperçu de la refonte visuelle de Pharma Trade : tableau de bord orienté action, plan POS interactif et plan promo mensuel visuel pour une pharmacie.">
+<style>
+:root{color-scheme:light;--g9:#0c3f28;--g8:#0f4d30;--g7:#11613a;--g6:#157a46;--g5:#23985a;--g1:#d8f2e1;--g0:#effaf3;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f2f4f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+header{background:linear-gradient(90deg,var(--g8),var(--g7));color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;height:56px;position:sticky;top:0;z-index:20}
+.logo{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--g5);font-style:normal;font-size:22px;line-height:1}
+header nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+header nav a{color:#fff;opacity:.85;padding:8px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;font-size:14px}
+header nav a.on{background:#fff;color:var(--g8);opacity:1;font-weight:600}
+nav a.off{opacity:.45;cursor:default}
+.ph{font-size:13px;border:1px solid #ffffff80;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px}
+.title{background:var(--g8);color:#fff;border-radius:12px 12px 28px 12px;padding:8px 16px;font-weight:700;font-size:18px;line-height:1.2}
+.title small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.intro{background:#fff;border:1px solid var(--g1);border-radius:12px;padding:10px 14px;font-size:13.5px;flex:1;min-width:260px}
+.intro a{color:var(--g7);font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #0000000d}
+.grid{display:grid;gap:16px;padding:0 16px 16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:14px 14px 10px;position:relative}
+.kpi .l{font-size:13px;color:var(--mut)}
+.kpi .v{font-size:26px;font-weight:700;color:var(--g9);line-height:1.2;margin-top:2px}
+.kpi .tr{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:4px}
+.up{color:#15803d}.down{color:#b91c1c}
+.spark{width:100%;height:46px;display:block;margin-top:6px;overflow:visible}
+.stip{position:absolute;pointer-events:none;background:#111827;color:#fff;font-size:12px;border-radius:7px;padding:4px 8px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%)}
+.main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+.sec{padding:16px}.sec h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+.sec h2 .n{background:#b91c1c;color:#fff;font-size:12px;border-radius:999px;padding:1px 8px}
+.al{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px}
+.al .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.al .ic svg{width:20px;height:20px}
+.al.crit .ic{background:#fee2e2;color:#b91c1c}.al.warn .ic{background:#fef3c7;color:#b45309}.al.good .ic{background:#dcfce7;color:#15803d}.al.info .ic{background:#e0f2fe;color:#0369a1}
+.al .lv{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.al.crit .lv{color:#b91c1c}.al.warn .lv{color:#b45309}.al.good .lv{color:#15803d}.al.info .lv{color:#0369a1}
+.al .t{font-weight:600;font-size:14.5px}.al .s{font-size:13px;color:var(--mut)}
+.al .go{margin-left:auto;flex:none;align-self:center;border:1px solid var(--g5);color:var(--g7);background:#fff;border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.al .go:hover{background:var(--g0)}
+.op{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f2f3}
+.op:last-child{border-bottom:0}
+.op .tag{text-align:center;font-weight:700;font-size:12px;border-radius:8px;padding:6px 0;color:#fff;background:#7e22ce}
+.op .tag.bac{background:#facc15;color:#422006}
+.op .t{font-weight:600;font-size:14px}.op .s{font-size:12px;color:var(--mut)}
+.prog{height:8px;border-radius:4px;background:#e5e7eb;margin-top:6px;overflow:hidden;position:relative}
+.prog i{display:block;height:100%;border-radius:4px;background:var(--g6)}
+.prog b{position:absolute;top:-2px;width:2px;height:12px;background:#374151}
+.op .v{text-align:right;font-size:13px}.op .v b{display:block;font-size:15px}
+.bars .row{display:grid;grid-template-columns:120px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:13px;padding:4px 0;position:relative}
+.bars .tr2{height:18px;display:flex;align-items:center}
+.bars .bf{height:14px;background:var(--g6);border-radius:0 4px 4px 0}
+.bars .row:hover .bf{background:var(--g8)}
+.bars .val{text-align:right;font-weight:600}
+.bars .row:hover{background:var(--g0);border-radius:6px}
+.next{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.next div{border-radius:9px;padding:6px;font-size:11.5px;min-height:62px;border:1px solid var(--line);border-left:5px solid var(--c,#d1d5db)}
+.next div b{display:block;font-size:11px;color:var(--mut)}
+.next div.free{border:2px dashed #d1d5db;color:var(--mut);display:grid;place-items:center}
+@media(max-width:600px){.next{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lnk{display:inline-block;margin-top:12px;color:var(--g7);font-weight:600;text-decoration:none}
+.note{font-size:12px;color:var(--mut);padding:0 16px 16px}
+
+.bnav{display:none}
+@media(max-width:700px){
+ header nav,header .ph{display:none}
+ body{padding-bottom:70px}
+ .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #e5e7eb;box-shadow:0 -2px 10px #0001}
+ .bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;font-size:11.5px;color:#6b7280;text-decoration:none;min-height:56px}
+ .bnav a svg{width:22px;height:22px}
+ .bnav a.on{color:#0f4d30;font-weight:700}
+}
+@media(max-width:600px){.al{flex-wrap:wrap}.al>div:nth-child(2){flex:1 1 calc(100% - 50px)}.al .go{margin-left:46px;align-self:flex-start}}
+.logo img{height:40px;width:auto;display:block;background:#fff;border-radius:9px;padding:3px 9px}
+.logo{text-decoration:none}
+@media(max-width:700px){.logo img{height:34px}}
+</style><link rel="icon" href="__ICON__">
+</head><body>
+<header><a class="logo" href="index.html" title="Tableau de bord"><img src="__LOGO__" alt="PharmaTrade" width="188" height="44"></a><nav><a href="index.html" class="on">Tableau de bord</a><a href="plan.html">Plan POS</a><a href="planning.html">Plan promo</a><a href="planogramme.html">Planogramme</a><a href="affiche.html">Affiche promo</a><a href="labos.html">Accords labos</a></nav><div class="ph">Pharmacie de la Voie Romaine</div></header>
+<div class="bar">
+  <div class="title">Tableau de bord<small id="dsub">Décembre 2026 · au 20/12</small></div>
+  <div class="intro" id="intro"><b>Aperçu de la nouvelle ergonomie.</b> Trois écrans à tester : ce tableau de bord, le <a href="plan.html">plan POS interactif</a> et le <a href="planning.html">plan promo mensuel</a>. Sur téléphone, la navigation passe en bas de l'écran.</div>
+</div>
+<div class="grid kpis" id="kpis"></div>
+<div class="grid main">
+  <div class="card sec"><h2>À traiter <span class="n" id="nal"></span></h2><div id="alerts"></div></div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card sec"><h2>Opérations en cours</h2><div id="ops"></div><div style="font-size:12px;color:var(--mut);margin-top:8px">Barre : CA réalisé par rapport au prévu. Trait : où l'opération devrait en être aujourd'hui.</div></div>
+    <div class="card sec"><h2 id="nexth">Janvier 2027 en un coup d'œil</h2><div class="next" id="next"></div><a class="lnk" href="planning.html">Ouvrir le plan promo ›</a></div>
+  </div>
+</div>
+<div class="grid"><div class="card sec"><h2>CA par univers, 12 derniers mois</h2><div class="bars" id="bars"></div></div></div>
+<p class="note" id="note">Aperçu de démonstration : chiffres fictifs, rien n'est enregistré.</p>
+<nav class="bnav" aria-label="Navigation"><a href="index.html" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Tableau de bord</a><a href="plan.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18v16H3z"/><path d="M9 4v7H3M15 20v-6h6"/></svg>Plan POS</a><a href="planning.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan promo</a><a href="planogramme.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3v18M20 3v18M4 9h16M4 15h16M4 21h16"/><path d="M7 6v3M10 5v4M14 12v3M17 11v4M8 18v3"/></svg>Planogramme</a><a href="affiche.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="1.5"/><circle cx="14" cy="15" r="3.2"/><path d="M8 6h8M8 9h5"/></svg>Affiche promo</a><a href="labos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 14h9"/></svg>Accords labos</a></nav>
+<script>
+{
+const PT=window.__PT__||null,PTD=(PT&&PT.docs)||{};
+const ptLast={},ptGet={};
+function ptSave(k,v){if(!PT)return;const s=JSON.stringify(v);if(ptLast[k]===s)return;ptLast[k]=s;fetch("/api/docs/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body:s,keepalive:s.length<60000}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ptLast[k]=null})}
+function ptWatch(k,fn){if(!PT)return;ptGet[k]=fn;if(PTD[k]!==undefined)ptLast[k]=JSON.stringify(PTD[k])}
+function ptFlush(){for(const k in ptGet)try{ptSave(k,ptGet[k]())}catch(e){}}
+if(PT){setInterval(ptFlush,1500);addEventListener("pagehide",ptFlush)}
+const PHN=PT&&PT.pharmacy||"Pharmacie de la Voie Romaine";
+const FMn=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const TD=PT?new Date():new Date(2026,11,20);
+const PO=(PT&&Array.isArray(PTD.ops))?PTD.ops:[],PEL=(PT&&Array.isArray(PTD.plan))?PTD.plan.filter(e=>e.k==="tg"||e.k==="bac"):[];
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const nxt=new Date(TD.getFullYear(),TD.getMonth()+1,1);
+const opsOf=(y,m)=>PO.filter(o=>o.y===y&&o.m===m);
+const slL=id=>{const e=PEL.find(x=>x.id===id);return e?e.l:({v1:"Vitrine",c1:"Comptoir",p1:"Présentoir",o1:"Lot",s1:"Communication"})[id]||"À placer"};
+if(PT){document.getElementById("dsub").textContent=cap(FMn[TD.getMonth()])+" "+TD.getFullYear()+" · au "+TD.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
+ document.getElementById("nexth").textContent=cap(FMn[nxt.getMonth()])+" "+nxt.getFullYear()+" en un coup d'œil";
+ document.getElementById("intro")?.remove();document.getElementById("note")?.remove()}
+function ptK(){const k=PT.kpi||{ca:[],mg:[],prev:{}};const n=k.ca.length-1;const tm=k.ca.map((c,i)=>c?k.mg[i]/c*100:0);const pv=k.prev||{};
+ const tr=(v,p)=>p?(v-p)/p*100:null;const ptm=pv.ca?pv.mg/pv.ca*100:0;
+ const L=PT.docs.labos||{};const paid=(L.LABS||[]).reduce((t,l)=>t+(+l.v||0),0);const y=TD.getFullYear();const yo=PO.filter(o=>o.y===y&&o.coop>0);
+ const cum=[];let acc=0;for(let m=0;m<12;m++){acc+=yo.filter(o=>o.m===m).reduce((t,o)=>t+o.coop,0);cum.push(acc)}
+ return[{l:"CA parapharmacie du mois",v:k.ca[n]||0,f:eur,tr:tr(k.ca[n],pv.ca),s:k.ca},
+  {l:"Marge brute du mois",v:k.mg[n]||0,f:eur,tr:tr(k.mg[n],pv.mg),s:k.mg},
+  {l:"Taux de marque",v:tm[n]||0,f:v=>v.toFixed(1).replace(".",",")+" %",tr:ptm?tm[n]-ptm:null,pt:1,s:tm},
+  {l:"Participation labos ("+y+")",v:paid,f:eur,tr:null,sub:"versée · "+yo.length+" opération"+(yo.length>1?"s":"")+" avec participation",s:cum}]}
+function ptA(){const A=[];const L=PT.docs.labos||{};const days=(a,b)=>Math.round((a-b)/864e5);
+ (L.PF||[]).forEach(p=>{const st=new Date(p.start);const due=new Date(st);due.setDate(due.getDate()+3);
+  if(p.st==="photo"&&due<TD)A.push({c:"crit",t:`Photo de « ${p.op} » en retard de ${days(TD,due)} jour${days(TD,due)>1?"s":""}`,s:`Le labo attend la preuve de mise en avant pour payer ${eur(p.amt)}.`,a:"Ajouter la photo",h:"labos.html"});
+  if(p.st==="toSend")A.push({c:"warn",t:`Preuve « ${p.op} » à envoyer`,s:`La photo est prise : envoie-la pour déclencher le paiement de ${eur(p.amt)}.`,a:"Envoyer",h:"labos.html"})});
+ const nm=nxt.getMonth(),ny=nxt.getFullYear();const no=opsOf(ny,nm);const free=PEL.filter(e=>!no.some(o=>o.s===e.id));
+ if(free.length)A.push({c:"warn",t:`${cap(FMn[nm])} ${ny} : ${free.length} emplacement${free.length>1?"s":""} encore libre${free.length>1?"s":""}`,s:free.slice(0,6).map(e=>e.l).join(", ")+(free.length>6?"…":"")+". L'assistant du plan promo peut te proposer des opérations.",a:"Remplir",h:"planning.html"});
+ const cur=opsOf(TD.getFullYear(),TD.getMonth()).concat(no);const noq=cur.filter(o=>!(o.refs||[]).some(r=>r.q>0));
+ if(noq.length)A.push({c:"info",t:`${noq.length} opération${noq.length>1?"s":""} sans quantité commandée`,s:noq.slice(0,3).map(o=>"« "+o.t+" »").join(", ")+" : indique les références et les quantités commandées.",a:"Compléter",h:"planning.html"});
+ const unpl=PO.filter(o=>!o.s&&o.y*12+o.m>=TD.getFullYear()*12+TD.getMonth());
+ if(unpl.length)A.push({c:"info",t:`${unpl.length} opération${unpl.length>1?"s":""} à placer sur le plan`,s:unpl.slice(0,3).map(o=>"« "+o.t+" »").join(", "),a:"Placer",h:"plan.html"});
+ const R=PT.real||{};opsOf(TD.getFullYear(),TD.getMonth()).forEach(o=>{const r=R[o.y+"-"+o.m+"-"+o.s];if(r==null||!o.ca)return;const tf=Math.min(1,TD.getDate()/(o.de||30));
+  if(tf>.3&&r/o.ca<tf*.6)A.push({c:"crit",t:`« ${o.t} » en retard : ${Math.round(r/o.ca*100)} % du CA prévu`,s:`${slL(o.s)} · il reste ${Math.max(0,(o.de||30)-TD.getDate())} jours.`,a:"Voir sur le plan",h:"plan.html"});
+  else if(r>=o.ca)A.push({c:"good",t:`« ${o.t} » dépasse son objectif`,s:`${Math.round(r/o.ca*100)} % du CA prévu. Vérifie le stock.`,a:"Voir",h:"plan.html"})});
+ if(!A.length)A.push({c:"good",t:"Rien d'urgent",s:"Tout est à jour pour le moment.",a:"Plan promo",h:"planning.html"});
+ const o={crit:0,warn:1,info:2,good:3};return A.sort((a,b)=>o[a.c]-o[b.c])}
+function ptO(){const R=PT.real||{};const y=TD.getFullYear(),m=TD.getMonth();return opsOf(y,m).filter(o=>o.k==="tg"||o.k==="bac").map(o=>({tag:slL(o.s),bac:o.k==="bac"?1:0,t:o.t,s:`${o.b||""} · jusqu'au ${String(o.de||30).padStart(2,"0")}/${String(m+1).padStart(2,"0")}`,real:R[o.y+"-"+o.m+"-"+o.s]||0,prev:o.ca||1,time:Math.min(1,Math.max(0,(TD.getDate()-(o.ds||1)+1)/((o.de||30)-(o.ds||1)+1)))}))}
+function ptN(){const no=opsOf(nxt.getFullYear(),nxt.getMonth());return PEL.map(e=>{const o=no.find(x=>x.s===e.id);return[e.l,o?o.t:"",o?o.u:""]})}
+function ptB(){return PT.univ||[]}
+const $=i=>document.getElementById(i);
+const eur=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ML=PT?(PT.kpi&&PT.kpi.labels||[]):["janv. 26","févr. 26","mars 26","avr. 26","mai 26","juin 26","juil. 26","août 26","sept. 26","oct. 26","nov. 26","déc. 26"];
+const K=PT?ptK():[
+ {l:"CA parapharmacie du mois",v:31840,f:eur,tr:+6.2,s:[26100,23800,25900,25200,27400,30100,28900,24300,26800,28100,29700,31840]},
+ {l:"Marge brute du mois",v:10380,f:eur,tr:+4.1,s:[8600,7800,8450,8200,8950,9900,9500,7900,8700,9200,9750,10380]},
+ {l:"Taux de marque",v:32.6,f:v=>v.toFixed(1).replace(".",",")+" %",tr:-0.7,pt:1,s:[33.0,32.8,32.6,32.5,32.7,32.9,32.9,32.5,32.5,32.7,32.8,32.6]},
+ {l:"Participation labos (2026)",v:9850,f:eur,tr:null,sub:"sur 41 opérations promo",s:[620,1350,2100,2900,3600,4500,5200,5700,6500,7400,8500,9850]}];
+$("kpis").innerHTML=K.map((k,i)=>`<div class="card kpi" data-k="${i}"><div class="l">${esc(k.l)}</div><div class="v">${k.f(k.v)}</div>${k.tr===null?`<div class="tr" style="color:var(--mut);font-weight:500">${esc(k.sub)}</div>`:`<div class="tr ${k.tr>=0?"up":"down"}">${k.tr>=0?"▲":"▼"} ${Math.abs(k.tr).toFixed(1).replace(".",",")} ${k.pt?"pt":"%"} <span style="color:var(--mut);font-weight:500">vs ${PT&&PT.kpi?PT.kpi.vs:"déc. 2025"}</span></div>`}<svg class="spark" viewBox="0 0 200 46" preserveAspectRatio="none" aria-label="Évolution sur 12 mois"></svg><div class="stip"></div></div>`).join("");
+document.querySelectorAll(".kpi").forEach(el=>{const k=K[+el.dataset.k],s=k.s,svg=el.querySelector("svg");const mn=Math.min(...s),mx=Math.max(...s);const X=i=>i/(s.length-1)*200,Y=v=>42-(v-mn)/(mx-mn||1)*36;
+ const d=s.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" ");
+ svg.innerHTML=`<path d="${d} L200 46 L0 46Z" fill="#157a46" opacity=".08"/><path d="${d}" fill="none" stroke="#157a46" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><line class="x" y1="0" y2="46" stroke="#9ca3af" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0"/><circle cx="${X(s.length-1)}" cy="${Y(s[s.length-1])}" r="3.5" fill="#157a46"/>`;
+ const tip=el.querySelector(".stip"),ln=svg.querySelector(".x");
+ svg.addEventListener("pointermove",e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(s.length-1,Math.round((e.clientX-r.left)/r.width*(s.length-1))));ln.setAttribute("x1",X(i));ln.setAttribute("x2",X(i));ln.setAttribute("opacity",1);tip.textContent=ML[i]+" : "+k.f(s[i]);tip.style.left=(r.left-el.getBoundingClientRect().left+X(i)/200*r.width)+"px";tip.style.top=(r.top-el.getBoundingClientRect().top)+"px";tip.style.opacity=1});
+ svg.addEventListener("pointerleave",()=>{tip.style.opacity=0;ln.setAttribute("opacity",0)})});
+const I={crit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>',warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg>',info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',good:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>'};
+const LV={crit:"Urgent",warn:"À surveiller",info:"À préparer",good:"Bonne nouvelle"};
+const A=PT?ptA():[
+ {c:"crit",t:"Photo de « Lèvres & mains » en retard de 16 jours",s:"Pierre Fabre attend la preuve de mise en avant de la TG 2 pour payer 70 €.",a:"Ajouter la photo",h:"labos.html"},
+ {c:"warn",t:"Preuve « Gorge & toux » à envoyer à Reckitt",s:"La photo est prise : envoie-la pour déclencher le paiement de 150 €.",a:"Envoyer",h:"labos.html"},
+ {c:"crit",t:"« Coffrets de Noël » en retard : 41 % du CA prévu",s:"Il reste 11 jours. Mettez les coffrets sur la TG 1 à l'entrée et en vitrine.",a:"Voir sur le plan",h:"plan.html"},
+ {c:"warn",t:"Février 2027 : TG 4 encore libre",s:"Le mois n'atteint que 70 % de son objectif promo. Proposition : « Vitamines » (Berocca, Supradyn).",a:"Remplir",h:"planning.html"},
+ {c:"warn",t:"Lipikar Baume AP+ : 6 mois de stock",s:"38 unités en réserve. Idéal pour le bac déstockage de janvier.",a:"Planifier",h:"planning.html"},
+ {c:"info",t:"Janvier 2027 : tous les emplacements sont pris",s:"5 TG et 2 bacs occupés. Pensez à commander les PLV avant le 28/12.",a:"Vérifier",h:"planning.html"},
+ {c:"good",t:"« Maux d'hiver » dépasse son objectif",s:"118 % du CA prévu à mi-parcours, rupture possible sur Humex Rhume.",a:"Voir",h:"plan.html"}];
+$("nal").textContent=A.filter(a=>a.c==="crit"||a.c==="warn").length;
+$("alerts").innerHTML=A.map(a=>`<div class="al ${a.c}"><div class="ic" aria-hidden="true">${I[a.c]}</div><div><div class="lv">${LV[a.c]}</div><div class="t">${esc(a.t)}</div><div class="s">${esc(a.s)}</div></div><a class="go" href="${a.h}">${esc(a.a)}</a></div>`).join("");
+const O=PT?ptO():[{tag:"TG 1",t:"Coffrets de Noël",s:"Nuxe, Caudalie · jusqu'au 31/12",real:1280,prev:3120,time:.65},{tag:"TG 2",t:"Lèvres & mains",s:"Avène, Neutrogena · jusqu'au 31/12",real:560,prev:860,time:.65},{tag:"TG 5",t:"Maux d'hiver",s:"Humex, Strepsils · jusqu'au 31/12",real:1770,prev:1500,time:.65},{tag:"Bac 1",bac:1,t:"Petits prix hiver",s:"Mercurochrome · jusqu'au 31/12",real:290,prev:420,time:.65}];
+$("ops").innerHTML=O.map(o=>{const r=o.real/o.prev;return`<div class="op"><span class="tag ${o.bac?"bac":""}">${o.tag}</span><div><div class="t">${esc(o.t)}</div><div class="s">${esc(o.s)}</div><div class="prog" title="${Math.round(r*100)} % du CA prévu"><i style="width:${Math.min(100,r*100)}%;background:${r<o.time*.75?"#b91c1c":"var(--g6)"}"></i><b style="left:${o.time*100}%"></b></div></div><div class="v"><b>${Math.round(r*100)} %</b>${eur(o.real)} / ${eur(o.prev)}</div></div>`}).join("");
+const UC={derm:"#0ea5e9",nat:"#65a30d",bebe:"#f472b6",micro:"#f59e0b",otc:"#2563eb",hyg:"#14b8a6"};
+const N=PT?ptN():[["TG 1","Immunité & Hiver","nat"],["TG 2","Peaux sèches","derm"],["TG 3","Bébé & Enfant","bebe"],["TG 4","Vitalité","micro"],["TG 5","Maux d'hiver","otc"],["Bac 1","Déstockage coffrets","derm"],["Bac 2","Petits prix hiver","hyg"]];
+$("next").innerHTML=N.map(([s,t,u])=>t?`<div style="--c:${UC[u]}"><b>${s}</b>${esc(t)}</div>`:`<div class="free"><span><b>${s}</b>Libre</span></div>`).join("");
+const B=PT?ptB():[["Dermatologie",61200],["Conseil OTC",52600],["Bébé / Maman",41500],["Micronutrition",38200],["Santé naturelle",33900],["Hygiène",22800]];
+const mx=Math.max(...B.map(b=>b[1]));
+$("bars").innerHTML=B.map(([n,v])=>`<div class="row" title="${esc(n)} : ${eur(v)} sur 12 mois"><span>${esc(n)}</span><span class="tr2"><span class="bf" style="width:${v/mx*100}%"></span></span><span class="val">${eur(v)}</span></div>`).join("");
+}
+</script></body></html>

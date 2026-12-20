@@ -77,7 +77,7 @@ export default function ImportPanel() {
       )}
       {res && (
         <div className="mt-4 rounded-lg bg-pharma-50 p-3 text-sm text-pharma-800">
-          Import terminé : {res.created} produits créés, {res.updated} mis à jour, {res.sales} lignes de ventes, {res.brands} marques et {res.families} familles ajoutées{res.skipped ? `, ${res.skipped} lignes ignorées` : ""}.
+          Import terminé : {res.created} produits créés, {res.updated} mis à jour, {res.sales} lignes de ventes, {res.brands} marques et {res.families} familles ajoutées{res.skipped ? `, ${res.skipped} lignes ignorées` : ""}.{res.classified ? ` Classement automatique : ${res.classified} produits rangés par univers, famille et rayon${res.toCheck ? `, ${res.toCheck} à vérifier (filtre « À vérifier » du catalogue)` : ""}.` : ""}
         </div>
       )}
     </div>

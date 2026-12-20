@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { pharmacyId } from "@/lib/session";
 import { readTable, guessMapping, frNumber, toMonth, FIELDS, type FieldKey } from "@/lib/import/parse";
+import { classifyRows } from "@/lib/import/apply";
 
 export const runtime = "nodejs";
 
@@ -31,7 +32,8 @@ export async function POST(req: Request) {
   const db = await getDb();
   const get = (r: string[], k: FieldKey) => (mapping[k] !== undefined && mapping[k]! >= 0 ? r[mapping[k]!] : undefined);
 
-  const stats = { read: data.length, created: 0, updated: 0, sales: 0, skipped: 0, brands: 0, families: 0 };
+  const stats = { read: data.length, created: 0, updated: 0, sales: 0, skipped: 0, brands: 0, families: 0, classified: 0, toCheck: 0 };
+  const touched = new Map<number, { name: string; brand: string | null; file_family: string | null; has_family: boolean }>();
   await db.transaction(async (tx) => {
     const cache = { brand: new Map<string, number>(), family: new Map<string, number>(), universe: new Map<string, number>() };
     const lookup = async (table: "brands" | "families" | "universes", name: string, extra?: { universe_id?: number | null }) => {
@@ -91,6 +93,7 @@ export async function POST(req: Request) {
         stats.created++;
       }
 
+      touched.set(productId, { name: name ?? ean ?? "", brand: brandName || null, file_family: famName || null, has_family: !!family_id });
       const qty = frNumber(get(r, "qty_sold"));
       if (qty !== null) {
         const month = toMonth(get(r, "month"), defaultMonth);
@@ -105,6 +108,24 @@ export async function POST(req: Request) {
         stats.sales++;
       }
     }
+    // Classement automatique (univers, famille, rayon) des produits importés, sauf corrections manuelles
+    const ids = [...touched.keys()];
+    const cur = ids.length
+      ? await tx.query<{ id: number; family_id: number | null; universe_id: number | null; manual: boolean }>(
+          "select id, family_id, universe_id, (class_auto=false and coalesce(class_conf,0)=100) manual from products where pharmacy_id=$1 and id = any($2::int[])",
+          [pid, ids]
+        )
+      : [];
+    const cs = await classifyRows(
+      tx,
+      pid,
+      cur.filter((c) => !c.manual).map((c) => {
+        const t = touched.get(c.id)!;
+        return { id: c.id, name: t.name, brand: t.brand, file_family: t.file_family, family_id: c.family_id, universe_id: c.universe_id, keep_family: t.has_family };
+      })
+    );
+    stats.classified = cs.classified;
+    stats.toCheck = cs.toCheck;
     await tx.query(
       "insert into imports_log(pharmacy_id,filename,kind,rows_read,products_created,products_updated,sales_rows) values ($1,$2,$3,$4,$5,$6,$7)",
       [pid, file.name, mapping.qty_sold !== undefined ? "produits+ventes" : "produits", stats.read, stats.created, stats.updated, stats.sales]
